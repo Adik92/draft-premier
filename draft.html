@@ -1,0 +1,706 @@
+<title>Мужыцкий бумеранг</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500;600;700&family=Oswald:wght@400;500;600;700&display=swap');
+
+:root{
+  --bg:#09090f; --surface:#12121b; --surface2:#0d0d15; --card:#15151f;
+  --border:#20202f; --border2:#2a2a3d;
+  --text:#e9e9f2; --muted:#6a6a86; --muted2:#8f8fb0;
+  --accent:#c8ff00; --accent-dim:#8aac00;
+  --win:#c8ff00; --loss:#ff4a5c; --draw:#7c7ca0;
+  --gold:#f5b02e; --money-pos:#8fe36a; --money-neg:#ff8a95;
+  --blue:#6fb2ff;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',system-ui,sans-serif;
+  padding:22px 14px 72px;-webkit-font-smoothing:antialiased;}
+.wrap{max-width:760px;margin:0 auto;}
+::selection{background:var(--accent);color:#000;}
+
+/* HEADER */
+.masthead{margin-bottom:18px;}
+.mast-top{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap;}
+.mast-title{font-family:'Oswald',sans-serif;font-weight:600;font-size:clamp(32px,7.5vw,56px);
+  letter-spacing:.5px;line-height:1;color:var(--text);text-wrap:balance;text-transform:uppercase;}
+.mast-title b{color:var(--accent);font-weight:600;}
+.mast-season{font-family:'DM Mono',monospace;font-size:11px;letter-spacing:2px;color:var(--muted);
+  text-transform:uppercase;white-space:nowrap;}
+.mast-meta{display:flex;align-items:center;gap:14px;margin-top:12px;flex-wrap:wrap;
+  font-family:'DM Mono',monospace;font-size:11px;color:var(--muted);}
+.mast-meta .dot{width:6px;height:6px;border-radius:50%;background:var(--accent);
+  box-shadow:0 0 8px var(--accent);display:inline-block;margin-right:6px;vertical-align:middle;}
+.mast-meta b{color:var(--muted2);font-weight:500;}
+.prog{flex:1;min-width:140px;display:flex;align-items:center;gap:8px;}
+.prog-track{flex:1;height:5px;background:#1c1c2a;border-radius:3px;overflow:hidden;}
+.prog-fill{height:100%;background:linear-gradient(90deg,var(--accent-dim),var(--accent));border-radius:3px;}
+
+/* TABS */
+.tabs{display:flex;gap:3px;background:var(--surface2);border:1px solid var(--border);
+  border-radius:11px;padding:4px;margin-bottom:20px;overflow-x:auto;scrollbar-width:none;}
+.tabs::-webkit-scrollbar{display:none;}
+.tab{flex:1 0 auto;padding:9px 14px;border:none;background:transparent;color:var(--muted);
+  font-family:'DM Mono',monospace;font-size:11px;letter-spacing:1px;text-transform:uppercase;
+  cursor:pointer;border-radius:7px;transition:background .15s,color .15s;white-space:nowrap;}
+.tab:hover{color:var(--muted2);}
+.tab.active{background:var(--accent);color:#000;font-weight:500;}
+.tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+.panel{display:none;animation:fade .2s ease;}
+.panel.active{display:block;}
+@keyframes fade{from{opacity:.4;}to{opacity:1;}}
+@media (prefers-reduced-motion:reduce){.panel{animation:none;}}
+
+/* SHARED */
+.section-label{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:2px;
+  text-transform:uppercase;color:var(--muted);margin:22px 0 10px;}
+.section-label:first-child{margin-top:0;}
+.card{background:var(--card);border:1px solid var(--border);border-radius:13px;}
+.note{font-family:'DM Mono',monospace;font-size:10.5px;color:var(--muted);
+  line-height:1.6;letter-spacing:.3px;}
+.tnum{font-variant-numeric:tabular-nums;}
+
+/* STANDINGS */
+table.tbl{width:100%;border-collapse:collapse;}
+.tbl th{font-family:'DM Mono',monospace;font-size:9.5px;letter-spacing:1px;text-transform:uppercase;
+  color:var(--muted);padding:11px 8px;border-bottom:1px solid var(--border2);text-align:right;font-weight:400;}
+.tbl th.l{text-align:left;}
+.tbl td{padding:12px 8px;border-bottom:1px solid #17171f;text-align:right;
+  font-family:'DM Mono',monospace;font-size:12px;font-variant-numeric:tabular-nums;color:var(--muted2);}
+.tbl tr:last-child td{border-bottom:none;}
+.tbl td.rk{color:var(--muted);width:26px;text-align:center;}
+.tbl td.nm{text-align:left;}
+.tbl .nm-main{font-family:'DM Sans',sans-serif;font-size:13.5px;color:var(--text);font-weight:600;}
+.tbl .nm-sub{font-family:'DM Mono',monospace;font-size:10px;color:var(--muted);margin-top:1px;}
+.tbl tr:hover td{background:#181826;}
+.tbl .rank1 .nm-main{color:var(--accent);}
+.tbl .rank1 .rk{color:var(--accent);font-weight:500;}
+.pill-rk{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;
+  border-radius:6px;font-size:11px;}
+.c-w{color:var(--win);}.c-l{color:var(--loss);}.c-d{color:var(--draw);}
+.c-pts{color:var(--accent);font-weight:500;font-size:13px;}
+.form{display:inline-flex;gap:3px;justify-content:flex-end;}
+.fdot{width:8px;height:8px;border-radius:2px;display:inline-block;}
+.fdot.w{background:var(--win);}.fdot.l{background:var(--loss);}.fdot.d{background:var(--draw);}
+.fdot.n{background:#25253550;}
+
+/* STAT TILES */
+.grid{display:grid;gap:10px;}
+.grid.g2{grid-template-columns:1fr 1fr;}
+.grid.g3{grid-template-columns:repeat(3,1fr);}
+.tile{background:var(--card);border:1px solid var(--border);border-radius:13px;padding:15px 16px;}
+.tile .lbl{font-family:'DM Mono',monospace;font-size:9.5px;letter-spacing:1.2px;text-transform:uppercase;
+  color:var(--muted);margin-bottom:9px;}
+.tile .val{font-family:'Oswald',sans-serif;font-size:34px;line-height:.9;color:var(--accent);
+  letter-spacing:1px;}
+.tile .val.plain{color:var(--text);}
+.tile .sub{font-size:11px;color:var(--muted2);margin-top:6px;line-height:1.4;}
+.tile .sub b{color:var(--text);font-weight:500;}
+
+/* BAR CHART */
+.barchart{display:flex;align-items:flex-end;gap:5px;height:120px;padding-top:6px;}
+.barcol{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;min-width:0;}
+.bar{width:100%;max-width:34px;border-radius:4px 4px 0 0;background:linear-gradient(180deg,var(--accent),var(--accent-dim));
+  min-height:3px;position:relative;}
+.bar .bv{position:absolute;top:-16px;left:50%;transform:translateX(-50%);
+  font-family:'DM Mono',monospace;font-size:10px;color:var(--muted2);}
+.barlbl{font-family:'DM Mono',monospace;font-size:9px;color:var(--muted);}
+
+/* PROFILES + H2H selects */
+select{background:var(--surface);border:1px solid var(--border2);color:var(--text);
+  font-family:'DM Mono',monospace;font-size:12px;padding:11px 14px;border-radius:9px;width:100%;
+  appearance:none;cursor:pointer;
+  background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);
+  background-position:calc(100% - 18px) 50%,calc(100% - 13px) 50%;background-size:5px 5px;background-repeat:no-repeat;}
+select:focus-visible{outline:2px solid var(--accent);outline-offset:1px;}
+.mini-stats{display:flex;flex-wrap:wrap;gap:8px 20px;}
+.mini{font-family:'DM Mono',monospace;font-size:11px;color:var(--muted);}
+.mini b{color:var(--text);font-weight:500;font-size:13px;margin-left:2px;}
+.mini b.acc{color:var(--accent);}
+.mlog{display:flex;align-items:center;padding:10px 14px;border-top:1px solid #17171f;gap:10px;font-size:12px;}
+.mlog .gw{font-family:'DM Mono',monospace;font-size:10px;color:var(--muted);width:34px;flex-shrink:0;}
+.mlog .opp{flex:1;color:var(--muted2);font-size:12px;}
+.mlog .sc{font-family:'DM Mono',monospace;font-size:13px;color:var(--text);width:62px;text-align:center;
+  font-variant-numeric:tabular-nums;}
+.mlog .res{font-family:'DM Mono',monospace;font-size:11px;font-weight:700;width:16px;text-align:right;}
+.res.W{color:var(--win);}.res.L{color:var(--loss);}.res.D{color:var(--draw);}
+
+/* H2H card */
+.h2h-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:18px 16px;
+  background:var(--surface2);border-bottom:1px solid var(--border);border-radius:13px 13px 0 0;}
+.h2h-nm{font-size:13px;font-weight:600;flex:1;line-height:1.3;}
+.h2h-nm.r{text-align:right;}
+.h2h-nm .t{font-family:'DM Mono',monospace;font-size:10px;color:var(--muted);font-weight:400;display:block;margin-top:2px;}
+.h2h-score{font-family:'Oswald',sans-serif;font-size:38px;line-height:1;letter-spacing:1px;white-space:nowrap;}
+.h2h-score .w{color:var(--accent);}.h2h-score .m{color:var(--muted);font-size:24px;padding:0 4px;}.h2h-score .l{color:var(--loss);}
+.h2h-lbl{font-family:'DM Mono',monospace;font-size:9px;color:var(--muted);text-align:center;margin-top:4px;letter-spacing:1px;}
+.winbar{display:flex;height:7px;border-radius:4px;overflow:hidden;margin:14px 16px 4px;background:#1a1a28;}
+.winbar .a{background:var(--accent);}.winbar .d{background:var(--muted);}.winbar .b{background:var(--loss);}
+.winbar-lbl{display:flex;justify-content:space-between;padding:0 16px 14px;font-family:'DM Mono',monospace;
+  font-size:10px;color:var(--muted);}
+.h2h-stats{display:flex;padding:14px 16px;gap:8px;border-top:1px solid var(--border);}
+.h2h-st{flex:1;text-align:center;}
+.h2h-st .v{font-family:'Oswald',sans-serif;font-size:22px;line-height:1;}
+.h2h-st.l .v{color:var(--accent);}.h2h-st.r .v{color:var(--loss);}.h2h-st.m .v{color:var(--muted2);}
+.h2h-st .k{font-family:'DM Mono',monospace;font-size:9px;color:var(--muted);margin-top:3px;letter-spacing:.5px;}
+
+/* DOMINANCE */
+.dom-wrap{overflow-x:auto;}
+.dom{width:100%;border-collapse:collapse;font-family:'DM Mono',monospace;}
+.dom th{font-size:9px;letter-spacing:.5px;color:var(--muted);padding:8px 6px;text-align:center;
+  border-bottom:1px solid var(--border2);font-weight:400;}
+.dom th.l{text-align:left;}
+.dom td{padding:8px 6px;text-align:center;font-size:10.5px;color:var(--muted2);border-bottom:1px solid #17171f;
+  font-variant-numeric:tabular-nums;}
+.dom td.l{text-align:left;color:var(--text);font-family:'DM Sans',sans-serif;font-size:11.5px;font-weight:500;white-space:nowrap;}
+.dom td.self{background:#181826;color:var(--muted);}
+.dom .cw{color:var(--win);}.dom .cl{color:var(--loss);}.dom .cd{color:var(--draw);}
+
+/* SQUID */
+.sq-summary{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:8px;}
+.sq-pill{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:8px 13px;
+  font-size:12px;color:var(--muted2);}
+.sq-pill b{color:var(--text);font-weight:600;}
+.sq-lead{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;}
+.sq-w{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:12px;}
+.sq-w.gold{border-color:var(--gold);background:#1c1607;}
+.sq-w.zero{opacity:.45;}
+.sq-w .n{font-size:12px;font-weight:600;color:var(--text);margin-bottom:3px;}
+.sq-w.gold .n{color:var(--gold);}
+.sq-w .c{font-family:'Oswald',sans-serif;font-size:30px;line-height:.9;color:var(--text);}
+.sq-w.gold .c{color:var(--gold);}
+.sq-w .k{font-family:'DM Mono',monospace;font-size:9px;color:var(--muted);margin-top:2px;text-transform:uppercase;}
+.sq-fin{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;}
+.sq-fc{background:var(--card);border:1px solid var(--border);border-radius:11px;padding:13px;}
+.sq-fc.pos{border-color:#3a6d1a;background:#0e1a08;}
+.sq-fc.neg{border-color:#792330;background:#1c0a0d;}
+.sq-fc .n{font-size:12.5px;font-weight:600;color:var(--text);}
+.sq-fc.pos .n{color:var(--money-pos);}.sq-fc.neg .n{color:var(--money-neg);}
+.sq-fc .t{font-family:'DM Mono',monospace;font-size:9px;color:var(--muted);margin-bottom:9px;}
+.sq-fc .net{font-family:'Oswald',sans-serif;font-size:28px;line-height:.9;color:var(--muted2);letter-spacing:.5px;}
+.sq-fc.pos .net{color:var(--money-pos);}.sq-fc.neg .net{color:var(--money-neg);}
+.sq-fc .row{display:flex;justify-content:space-between;font-family:'DM Mono',monospace;font-size:10px;
+  color:var(--muted);margin-top:6px;}
+.sq-fc .row span{color:var(--muted2);}
+.sq-game{margin-bottom:14px;}
+.sq-gh{display:flex;align-items:center;gap:9px;margin-bottom:9px;flex-wrap:wrap;}
+.sq-gl{font-family:'DM Mono',monospace;font-size:11px;font-weight:500;letter-spacing:.5px;
+  background:var(--surface);border:1px solid var(--border2);border-radius:999px;padding:4px 11px;color:var(--text);}
+.sq-gw{font-family:'DM Mono',monospace;font-size:10px;color:var(--muted);}
+.sq-badge{margin-left:auto;font-family:'DM Mono',monospace;font-size:10px;font-weight:600;padding:4px 11px;
+  border-radius:999px;background:#1c1607;color:var(--gold);border:1px solid var(--gold);}
+.sq-badge.inc{background:var(--surface);color:var(--muted);border-color:var(--border2);}
+.sq-tree-wrap{overflow-x:auto;background:var(--surface2);border:1px solid var(--border);border-radius:11px;padding:8px 10px;}
+.sq-tree{display:block;}
+.sq-edge{fill:none;stroke:var(--accent);stroke-width:2;opacity:.5;stroke-linecap:round;}
+.sq-node rect{stroke-width:1.5;}
+.sq-node text{font-family:'DM Mono',monospace;font-size:11px;}
+.sq-node.safe rect{fill:#111a00;stroke:var(--accent);}
+.sq-node.safe text{fill:var(--accent);}
+.sq-node.out rect{fill:#1c0a0d;stroke:var(--loss);}
+.sq-node.out text{fill:var(--loss);text-decoration:line-through;}
+.sq-node.champ rect{fill:var(--accent);stroke:var(--accent);}
+.sq-node.champ text{fill:#000;font-weight:700;}
+.sq-h-gw{font-family:'DM Mono',monospace;font-size:10px;fill:var(--muted2);}
+.sq-h-avg{font-family:'DM Mono',monospace;font-size:9px;fill:var(--muted);}
+.sq-legend{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:12px;}
+.sq-leg{display:flex;align-items:center;gap:6px;font-family:'DM Mono',monospace;font-size:11px;color:var(--muted2);}
+.sq-leg i{width:12px;height:12px;border-radius:4px;display:inline-block;}
+
+/* BANK */
+.bank-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:9px;margin-bottom:6px;}
+.bm{background:var(--card);border:1px solid var(--border);border-radius:11px;padding:13px 15px;}
+.bm .k{font-family:'DM Mono',monospace;font-size:9.5px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin-bottom:7px;}
+.bm .v{font-family:'Oswald',sans-serif;font-size:28px;line-height:.9;color:var(--accent);letter-spacing:.5px;}
+.bm .s{font-size:10.5px;color:var(--muted);margin-top:4px;}
+.bank-row{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid #17171f;}
+.bank-row:last-child{border-bottom:none;}
+.bank-rk{font-family:'DM Mono',monospace;font-size:11px;color:var(--muted);width:18px;text-align:center;flex-shrink:0;}
+.bank-nb{width:130px;flex-shrink:0;min-width:0;}
+.bank-nm{font-size:13px;font-weight:600;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.bank-tm{font-family:'DM Mono',monospace;font-size:10px;color:var(--muted);}
+.bank-bw{flex:1;background:#1a1a28;border-radius:4px;height:8px;overflow:hidden;min-width:30px;}
+.bank-bf{height:100%;border-radius:4px;}
+.bank-l{font-family:'DM Mono',monospace;font-size:11px;color:var(--muted);width:60px;text-align:right;flex-shrink:0;}
+.bank-p{font-family:'Oswald',sans-serif;font-size:21px;width:84px;text-align:right;flex-shrink:0;line-height:1;
+  font-variant-numeric:tabular-nums;}
+.bank-p.worst{color:var(--loss);}.bank-p.best{color:var(--accent);}.bank-p.mid{color:var(--text);}
+
+.empty{font-family:'DM Mono',monospace;font-size:12px;color:var(--muted);padding:20px 4px;text-align:center;}
+
+/* Oswald display weight (Bebas was single-weight; Oswald needs a bump) */
+.tile .val,.h2h-score,.h2h-st .v,.sq-w .c,.sq-fc .net,.bm .v,.bank-p{font-weight:600;}
+
+@media (max-width:560px){
+  body{padding:18px 11px 60px;}
+  .tile .val{font-size:28px;}
+  .grid.g3{grid-template-columns:1fr 1fr;}
+  .bank-nb{width:96px;}
+  .bank-p{font-size:18px;width:74px;}
+  .h2h-head{flex-direction:column;text-align:center;}
+  .h2h-nm.r{text-align:center;}
+}
+</style>
+
+<div class="wrap">
+  <header class="masthead">
+    <div class="mast-top">
+      <h1 class="mast-title" id="mast-title"></h1>
+      <div class="mast-season">Draft · 2026/27</div>
+    </div>
+    <div class="mast-meta">
+      <div><span class="dot"></span>Обновлено <b id="snap"></b></div>
+      <div class="prog">
+        <span>GW <b id="gw-done"></b>/<span id="gw-total"></span></span>
+        <span class="prog-track"><span class="prog-fill" id="prog-fill"></span></span>
+      </div>
+    </div>
+  </header>
+
+  <nav class="tabs" id="tabs"></nav>
+
+  <section id="p-table" class="panel active">
+    <div class="card" style="padding:6px 8px 4px;"><table class="tbl" id="standings"></table></div>
+    <p class="note" style="margin-top:12px;">Pts — очки H2H (победа 3, ничья 1). При равенстве Pts выше тот, у кого больше PF (сумма набранных фэнтези-очков); GD — разница. Форма: последние 5 туров, свежие справа.</p>
+  </section>
+
+  <section id="p-stats" class="panel">
+    <div class="grid g2" id="stat-tiles"></div>
+    <div class="section-label">Средний балл за тур</div>
+    <div class="card" style="padding:18px 14px 12px;overflow-x:auto;"><div class="barchart" id="avg-chart"></div></div>
+    <div class="section-label">Рекорды сезона</div>
+    <div class="card" id="records" style="padding:4px 16px;"></div>
+  </section>
+
+  <section id="p-profiles" class="panel">
+    <select id="sel-prof" style="margin-bottom:14px;"><option value="">— выбери менеджера —</option></select>
+    <div id="prof-body"></div>
+  </section>
+
+  <section id="p-h2h" class="panel">
+    <div class="grid" style="gap:10px;margin-bottom:14px;">
+      <select id="sel-a"><option value="">— менеджер A —</option></select>
+      <select id="sel-b"><option value="">— менеджер B —</option></select>
+    </div>
+    <div id="h2h-body"></div>
+  </section>
+
+  <section id="p-dom" class="panel">
+    <p class="note" style="margin-bottom:12px;">W–D–L менеджера из строки против каждого соперника из столбца.</p>
+    <div class="card" style="padding:6px 10px;"><div class="dom-wrap"><table class="dom" id="dom-table"></table></div></div>
+  </section>
+
+  <section id="p-squid" class="panel">
+    <div class="sq-summary" id="sq-summary"></div>
+    <div class="section-label">Побед в играх</div>
+    <div class="sq-lead" id="sq-lead"></div>
+    <div class="section-label">Финансы · ₸500 за вылет · приз победителю = банк игры</div>
+    <div class="sq-fin" id="sq-fin"></div>
+    <p class="note" style="margin-top:10px;">Правило: каждый тур игроки ниже среднего в группе вылетают, последний оставшийся забирает банк. Полная игра при 8 участниках = 7 вылетов = <b style="color:var(--money-pos)">₸3 500</b> банк.</p>
+    <div class="section-label">По играм</div>
+    <div class="sq-legend">
+      <span class="sq-leg"><i style="border:1.5px solid var(--accent);background:#111a00"></i>прошёл</span>
+      <span class="sq-leg"><i style="border:1.5px solid var(--loss);background:#1c0a0d"></i>вылет</span>
+      <span class="sq-leg"><i style="background:var(--accent)"></i>чемпион</span>
+    </div>
+    <div id="sq-games"></div>
+  </section>
+
+  <section id="p-bank" class="panel">
+    <div class="bank-metrics" id="bank-metrics"></div>
+    <div class="section-label">Касса — сверху кто больше должен</div>
+    <div class="card" style="padding:6px 15px;" id="bank-rows"></div>
+    <p class="note" style="margin-top:12px;">₸500 за каждое поражение в туре. Ничьи не оплачиваются.</p>
+  </section>
+</div>
+
+<script id="data-block">
+const DATA = {"league": {"id": 21542, "name": "Мужыцкий бумеранг", "scoring": "h", "start": 1, "stop": 38}, "snapshot": "21.09.2026 15:18 UTC", "entries": [{"id": 109680, "manager": "Yergali Adambayev", "team": "Dog of War", "short": "YA"}, {"id": 109807, "manager": "Azamat Zhiyentay", "team": "哈萨克人", "short": "AZ"}, {"id": 109847, "manager": "Sagadat Serik", "team": "aVi/aMo", "short": "SS"}, {"id": 110236, "manager": "Adilbek Khalikhov", "team": "006", "short": "AK"}, {"id": 110289, "manager": "Dulat Say", "team": "Жигиттер", "short": "DS"}, {"id": 115102, "manager": "Samat Kapanov", "team": "xe11o", "short": "SK"}, {"id": 155505, "manager": "Feisal Aidar", "team": "322", "short": "FA"}, {"id": 155548, "manager": "Ilyas Karsakbayev", "team": "Jenis FK", "short": "IK"}], "matches": [{"gw": 1, "e1": 115102, "p1": 33, "e2": 109680, "p2": 39}, {"gw": 1, "e1": 155505, "p1": 37, "e2": 110289, "p2": 67}, {"gw": 1, "e1": 155548, "p1": 29, "e2": 110236, "p2": 42}, {"gw": 1, "e1": 109807, "p1": 32, "e2": 109847, "p2": 33}, {"gw": 2, "e1": 109680, "p1": 73, "e2": 109807, "p2": 33}, {"gw": 2, "e1": 109847, "p1": 23, "e2": 155548, "p2": 44}, {"gw": 2, "e1": 110236, "p1": 61, "e2": 155505, "p2": 56}, {"gw": 2, "e1": 110289, "p1": 36, "e2": 115102, "p2": 50}, {"gw": 3, "e1": 155505, "p1": 47, "e2": 109680, "p2": 39}, {"gw": 3, "e1": 155548, "p1": 41, "e2": 115102, "p2": 29}, {"gw": 3, "e1": 109807, "p1": 43, "e2": 110289, "p2": 45}, {"gw": 3, "e1": 109847, "p1": 35, "e2": 110236, "p2": 34}, {"gw": 4, "e1": 109680, "p1": 57, "e2": 109847, "p2": 46}, {"gw": 4, "e1": 110236, "p1": 48, "e2": 109807, "p2": 54}, {"gw": 4, "e1": 110289, "p1": 23, "e2": 155548, "p2": 66}, {"gw": 4, "e1": 115102, "p1": 45, "e2": 155505, "p2": 54}, {"gw": 5, "e1": 155548, "p1": 44, "e2": 109680, "p2": 46}, {"gw": 5, "e1": 109807, "p1": 48, "e2": 155505, "p2": 62}, {"gw": 5, "e1": 109847, "p1": 38, "e2": 115102, "p2": 49}, {"gw": 5, "e1": 110236, "p1": 42, "e2": 110289, "p2": 38}], "totalMatches": 152, "finishedGWs": [1, 2, 3, 4, 5]};
+</script>
+<script>
+(function(){
+  const $ = s => document.querySelector(s);
+  const fmtT = n => '₸' + n.toLocaleString('ru-RU');
+  const first = s => s.split(' ')[0];
+
+  const E = {};                       // id -> entry
+  DATA.entries.forEach(e => E[e.id] = e);
+  const IDS = DATA.entries.map(e => e.id);
+
+  // ---- build manager records from finished matches ----
+  const M = {};
+  IDS.forEach(id => M[id] = {id, w:0,d:0,l:0,pf:0,pa:0, matches:[], gw:{}});
+  const gwScore = {};                 // gw -> id -> score
+  DATA.matches.forEach(m => {
+    const a = M[m.e1], b = M[m.e2];
+    a.pf+=m.p1; a.pa+=m.p2; a.gw[m.gw]=m.p1;
+    b.pf+=m.p2; b.pa+=m.p1; b.gw[m.gw]=m.p2;
+    if(m.p1>m.p2){a.w++;b.l++;} else if(m.p1<m.p2){b.w++;a.l++;} else {a.d++;b.d++;}
+    a.matches.push({gw:m.gw, opp:m.e2, my:m.p1, their:m.p2});
+    b.matches.push({gw:m.gw, opp:m.e1, my:m.p2, their:m.p1});
+    (gwScore[m.gw] = gwScore[m.gw]||{})[m.e1]=m.p1;
+    gwScore[m.gw][m.e2]=m.p2;
+  });
+  const pts = m => m.w*3+m.d;
+  const gd  = m => m.pf-m.pa;
+  const played = m => m.w+m.d+m.l;
+  const avg = m => played(m)? m.pf/played(m) : 0;
+  const nm = id => E[id].manager;
+  const tm = id => E[id].team;
+
+  const table = Object.values(M).slice().sort((a,b)=>
+    pts(b)-pts(a) || b.pf-a.pf || gd(b)-gd(a));
+  const rankOf = {}; table.forEach((m,i)=>rankOf[m.id]=i+1);
+
+  // ---- header ----
+  const [lname] = DATA.league.name.split('·');
+  $('#mast-title').innerHTML = DATA.league.name.replace(/(\S+)\s*$/, '<b>$1</b>');
+  $('#snap').textContent = DATA.snapshot;
+  const done = DATA.finishedGWs.length ? Math.max(...DATA.finishedGWs) : 0;
+  $('#gw-done').textContent = done;
+  $('#gw-total').textContent = DATA.league.stop;
+  $('#prog-fill').style.width = (done/DATA.league.stop*100).toFixed(1)+'%';
+
+  // ---- tabs ----
+  const TABS = [
+    ['table','Таблица'],['stats','Статы'],['profiles','Профили'],
+    ['h2h','H2H'],['dom','Матрица'],['squid','Squid Game'],['bank','Касса']
+  ];
+  const nav = $('#tabs');
+  TABS.forEach(([id,label],i)=>{
+    const b=document.createElement('button');
+    b.className='tab'+(i===0?' active':''); b.textContent=label;
+    b.onclick=()=>{
+      document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+      document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+      b.classList.add('active'); $('#p-'+id).classList.add('active');
+    };
+    nav.appendChild(b);
+  });
+
+  // ---- STANDINGS ----
+  function formDots(m){
+    const last = m.matches.slice().sort((a,b)=>b.gw-a.gw).slice(0,5).reverse();
+    let out = last.map(x=>{
+      const r = x.my>x.their?'w':x.my<x.their?'l':'d';
+      return `<span class="fdot ${r}"></span>`;
+    });
+    while(out.length<5) out.push('<span class="fdot n"></span>');
+    return `<span class="form">${out.join('')}</span>`;
+  }
+  let html = `<thead><tr>
+    <th class="rk"></th><th class="l">Менеджер</th>
+    <th>И</th><th>В</th><th>Н</th><th>П</th><th>PF</th><th>GD</th><th>Pts</th><th>Форма</th>
+  </tr></thead><tbody>`;
+  table.forEach((m,i)=>{
+    html += `<tr class="${i===0?'rank1':''}">
+      <td class="rk">${i+1}</td>
+      <td class="nm"><div class="nm-main">${nm(m.id)}</div><div class="nm-sub">${tm(m.id)}</div></td>
+      <td>${played(m)}</td>
+      <td class="c-w">${m.w}</td><td class="c-d">${m.d}</td><td class="c-l">${m.l}</td>
+      <td>${m.pf}</td><td>${gd(m)>=0?'+':''}${gd(m)}</td>
+      <td class="c-pts">${pts(m)}</td>
+      <td>${formDots(m)}</td>
+    </tr>`;
+  });
+  $('#standings').innerHTML = html+'</tbody>';
+
+  // ---- STATS ----
+  const allScores=[]; let biggest={diff:-1}, closest={diff:1e9};
+  DATA.matches.forEach(m=>{
+    allScores.push({s:m.p1,id:m.e1,gw:m.gw},{s:m.p2,id:m.e2,gw:m.gw});
+    const diff=Math.abs(m.p1-m.p2), win=m.p1>m.p2?m.e1:m.e2;
+    if(diff>biggest.diff) biggest={diff,gw:m.gw,win,p1:m.p1,p2:m.p2,l:m.p1>m.p2?m.e2:m.e1};
+    if(diff>0 && diff<closest.diff) closest={diff,gw:m.gw,p1:m.p1,p2:m.p2,e1:m.e1,e2:m.e2};
+  });
+  const hi = allScores.reduce((a,b)=>b.s>a.s?b:a,{s:-1});
+  const lo = allScores.reduce((a,b)=>b.s<a.s?b:a,{s:1e9});
+  const totPts = allScores.reduce((s,x)=>s+x.s,0);
+  const tiles = [
+    ['Сыграно матчей', DATA.matches.length, `из ${DATA.totalMatches} за сезон`, 'plain'],
+    ['Средний балл', DATA.matches.length? (totPts/allScores.length).toFixed(1):'—', 'на команду за тур', ''],
+    ['Топ-скор тура', hi.s>=0?hi.s:'—', hi.s>=0?`<b>${nm(hi.id)}</b> · GW${hi.gw}`:'—', ''],
+    ['Худший тур', lo.s<1e9?lo.s:'—', lo.s<1e9?`<b>${nm(lo.id)}</b> · GW${lo.gw}`:'—', 'plain'],
+    ['Крупнейший разгром', biggest.diff>=0?'+'+biggest.diff:'—', biggest.diff>=0?`<b>${nm(biggest.win)}</b> · GW${biggest.gw} (${biggest.p1}–${biggest.p2})`:'—', ''],
+    ['Самый близкий', closest.diff<1e9?closest.diff+' pt':'—', closest.diff<1e9?`GW${closest.gw}: ${closest.p1}–${closest.p2}`:'—', 'plain'],
+  ];
+  $('#stat-tiles').innerHTML = tiles.map(([l,v,s,c])=>
+    `<div class="tile"><div class="lbl">${l}</div><div class="val ${c}">${v}</div><div class="sub">${s}</div></div>`).join('');
+
+  // avg chart
+  const maxAvg = Math.max(1,...table.map(avg));
+  $('#avg-chart').innerHTML = table.map(m=>{
+    const a=avg(m), h=(a/maxAvg*100);
+    return `<div class="barcol"><div class="bar" style="height:${h}%"><span class="bv">${a?a.toFixed(0):''}</span></div>
+      <div class="barlbl">${E[m.id].short}</div></div>`;
+  }).join('');
+
+  // records
+  const reduceBy=(f)=>table.reduce((a,b)=>f(b)>f(a)?b:a);
+  const streaks={};
+  table.forEach(m=>{
+    const res=m.matches.slice().sort((a,b)=>a.gw-b.gw).map(x=>x.my>x.their?'W':x.my<x.their?'L':'D');
+    let mw=0,cw=0,ml=0,cl=0;
+    res.forEach(r=>{ if(r==='W'){cw++;cl=0;mw=Math.max(mw,cw);} else if(r==='L'){cl++;cw=0;ml=Math.max(ml,cl);} else {cw=0;cl=0;} });
+    streaks[m.id]={mw,ml};
+  });
+  const bestStreak=table.reduce((a,b)=>streaks[b.id].mw>streaks[a.id].mw?b:a);
+  const worstStreak=table.reduce((a,b)=>streaks[b.id].ml>streaks[a.id].ml?b:a);
+  const recs=[
+    ['🏆 Лидер', pts(table[0])+' pts', `${nm(table[0].id)} (${tm(table[0].id)})`],
+    ['⚡ Больше всех побед', reduceBy(m=>m.w).w, nm(reduceBy(m=>m.w).id)],
+    ['💀 Больше всех поражений', reduceBy(m=>m.l).l, nm(reduceBy(m=>m.l).id)],
+    ['⬆️ Лучший средний', avg(reduceBy(avg)).toFixed(1)+'/тур', nm(reduceBy(avg).id)],
+    ['📈 Лучшая разница', (gd(reduceBy(gd))>=0?'+':'')+gd(reduceBy(gd)), nm(reduceBy(gd).id)],
+    ['🔥 Рекордный скор', hi.s>=0?hi.s:'—', hi.s>=0?`${nm(hi.id)} · GW${hi.gw}`:'—'],
+    ['🔥 Победная серия', streaks[bestStreak.id].mw+' подряд', nm(bestStreak.id)],
+    ['💀 Серия поражений', streaks[worstStreak.id].ml+' подряд', nm(worstStreak.id)],
+  ];
+  $('#records').innerHTML = recs.map(([l,v,n])=>
+    `<div class="mlog" style="padding-left:0;padding-right:0;">
+      <div style="flex:1;"><div style="font-family:'DM Mono',monospace;font-size:10.5px;color:var(--muted)">${l}</div>
+      <div style="font-size:13px;margin-top:2px;">${n}</div></div>
+      <div style="font-family:'DM Mono',monospace;color:var(--accent);font-size:13px;">${v}</div>
+    </div>`).join('');
+
+  // ---- PROFILES ----
+  const selP=$('#sel-prof');
+  table.forEach(m=>{ const o=document.createElement('option'); o.value=m.id; o.textContent=`${nm(m.id)} (${tm(m.id)})`; selP.appendChild(o); });
+  selP.onchange=()=>{
+    const id=+selP.value; const body=$('#prof-body');
+    if(!id){ body.innerHTML=''; return; }
+    const m=M[id];
+    const scores=Object.values(m.gw);
+    const mx=scores.length?Math.max(...scores):'—', mn=scores.length?Math.min(...scores):'—';
+    let h=`<div class="card" style="padding:16px;margin-bottom:10px;">
+      <div style="font-size:19px;font-weight:700;">${nm(id)}</div>
+      <div style="color:var(--muted);font-family:'DM Mono',monospace;font-size:11px;margin:2px 0 14px;">${tm(id)} · #${rankOf[id]}</div>
+      <div class="mini-stats">
+        <span class="mini">В<b class="acc">${m.w}</b></span><span class="mini">Н<b>${m.d}</b></span><span class="mini">П<b>${m.l}</b></span>
+        <span class="mini">Pts<b class="acc">${pts(m)}</b></span><span class="mini">GD<b>${gd(m)>=0?'+':''}${gd(m)}</b></span>
+        <span class="mini">Ср<b>${avg(m).toFixed(1)}</b></span><span class="mini">Макс<b>${mx}</b></span><span class="mini">Мин<b>${mn}</b></span>
+      </div></div>
+      <div class="section-label" style="margin-top:0;">История матчей</div>
+      <div class="card" style="padding:2px 14px;">`;
+    const ms=m.matches.slice().sort((a,b)=>a.gw-b.gw);
+    if(!ms.length) h+=`<div class="empty">пока нет сыгранных матчей</div>`;
+    ms.forEach(x=>{ const r=x.my>x.their?'W':x.my<x.their?'L':'D';
+      h+=`<div class="mlog"><div class="gw">GW${x.gw}</div><div class="opp">${nm(x.opp)}</div>
+        <div class="sc">${x.my}–${x.their}</div><div class="res ${r}">${r}</div></div>`; });
+    body.innerHTML=h+'</div>';
+  };
+
+  // ---- H2H ----
+  function h2h(a,b){
+    const ms=DATA.matches.filter(m=>(m.e1===a&&m.e2===b)||(m.e1===b&&m.e2===a)).sort((x,y)=>x.gw-y.gw);
+    let aw=0,d=0,bw=0,apf=0,bpf=0;
+    ms.forEach(m=>{ const as=m.e1===a?m.p1:m.p2, bs=m.e1===a?m.p2:m.p1; apf+=as;bpf+=bs;
+      if(as>bs)aw++; else if(as<bs)bw++; else d++; });
+    return {ms,aw,d,bw,apf,bpf};
+  }
+  [['#sel-a'],['#sel-b']].forEach(([sel])=>{
+    const s=$(sel); table.forEach(m=>{ const o=document.createElement('option'); o.value=m.id; o.textContent=`${nm(m.id)} (${tm(m.id)})`; s.appendChild(o); });
+    s.onchange=renderH2H;
+  });
+  function renderH2H(){
+    const a=+$('#sel-a').value, b=+$('#sel-b').value, body=$('#h2h-body');
+    if(!a||!b||a===b){ body.innerHTML = a&&b&&a===b?'<p class="empty">выбери двух разных менеджеров</p>':''; return; }
+    const D=h2h(a,b), tot=D.aw+D.d+D.bw;
+    if(!tot){ body.innerHTML='<div class="card"><p class="empty">эти двое ещё не встречались</p></div>'; return; }
+    const rows=D.ms.map(m=>{ const as=m.e1===a?m.p1:m.p2, bs=m.e1===a?m.p2:m.p1;
+      const r=as>bs?'W':as<bs?'L':'D', win=as>bs?first(nm(a)):as<bs?first(nm(b)):'ничья';
+      return `<div class="mlog"><div class="gw">GW${m.gw}</div><div class="opp">${win}</div>
+        <div class="sc">${as}–${bs}</div><div class="res ${r}">${r}</div></div>`; }).join('');
+    body.innerHTML=`<div class="card">
+      <div class="h2h-head">
+        <div class="h2h-nm">${nm(a)}<span class="t">${tm(a)}</span></div>
+        <div style="text-align:center;">
+          <div class="h2h-score"><span class="w">${D.aw}</span><span class="m">–${D.d}–</span><span class="l">${D.bw}</span></div>
+          <div class="h2h-lbl">В · Н · П</div>
+        </div>
+        <div class="h2h-nm r">${nm(b)}<span class="t">${tm(b)}</span></div>
+      </div>
+      <div class="winbar"><span class="a" style="flex:${D.aw||0.001}"></span><span class="d" style="flex:${D.d||0.001}"></span><span class="b" style="flex:${D.bw||0.001}"></span></div>
+      <div class="winbar-lbl"><span style="color:var(--accent)">${(D.aw/tot*100).toFixed(0)}%</span><span>${tot} ${tot===1?'матч':'матч(а/ей)'}</span><span style="color:var(--loss)">${(D.bw/tot*100).toFixed(0)}%</span></div>
+      <div class="h2h-stats">
+        <div class="h2h-st l"><div class="v">${D.apf}</div><div class="k">PF всего</div></div>
+        <div class="h2h-st m"><div class="v">${(D.apf/tot).toFixed(1)}</div><div class="k">A ср/матч</div></div>
+        <div class="h2h-st m"><div class="v">${(D.bpf/tot).toFixed(1)}</div><div class="k">B ср/матч</div></div>
+        <div class="h2h-st r"><div class="v">${D.bpf}</div><div class="k">PF всего</div></div>
+      </div>
+      ${rows}
+    </div>`;
+  }
+
+  // ---- DOMINANCE ----
+  (function(){
+    let h=`<thead><tr><th class="l">↓ vs →</th>${table.map(m=>`<th>${E[m.id].short}</th>`).join('')}</tr></thead><tbody>`;
+    table.forEach(row=>{
+      h+=`<tr><td class="l">${first(nm(row.id))}</td>`;
+      table.forEach(col=>{
+        if(row.id===col.id){ h+='<td class="self">·</td>'; return; }
+        const D=h2h(row.id,col.id);
+        if(!(D.aw+D.d+D.bw)){ h+='<td class="self">–</td>'; return; }
+        const c=D.aw>D.bw?'cw':D.aw<D.bw?'cl':'cd';
+        h+=`<td class="${c}">${D.aw}-${D.d}-${D.bw}</td>`;
+      });
+      h+='</tr>';
+    });
+    $('#dom-table').innerHTML=h+'</tbody>';
+  })();
+
+  // ---- SQUID GAME ----
+  const ELIM_FEE=500;
+  const gwsSorted=DATA.finishedGWs.slice().sort((a,b)=>a-b);
+  const games=[]; let game={rounds:[],winner:null}; games.push(game); let alive=new Set(IDS);
+  gwsSorted.forEach(gw=>{
+    const arr=[...alive].filter(id=>gwScore[gw] && gwScore[gw][id]!==undefined);
+    if(!arr.length) return;
+    const sc=arr.map(id=>gwScore[gw][id]);
+    const av=sc.reduce((a,b)=>a+b,0)/sc.length;
+    const survivors=arr.filter(id=>gwScore[gw][id]>=av);
+    const out=arr.filter(id=>gwScore[gw][id]<av);
+    const round={gw,avg:av,players:arr.length,out,safe:[],champ:null};
+    if(survivors.length<=1){
+      const champ=survivors.length===1?survivors[0]:arr.slice().sort((a,b)=>gwScore[gw][b]-gwScore[gw][a])[0];
+      round.champ=champ; round.safe=survivors.filter(id=>id!==champ);
+      game.winner=champ; game.rounds.push(round);
+      game={rounds:[],winner:null}; games.push(game); alive=new Set(IDS);
+    } else {
+      round.safe=survivors; game.rounds.push(round); alive=new Set(survivors);
+    }
+  });
+  if(games.length && games[games.length-1].rounds.length===0) games.pop();
+
+  const wins={},elims={},paid={},earned={};
+  IDS.forEach(id=>{wins[id]=0;elims[id]=0;paid[id]=0;earned[id]=0;});
+  games.forEach(g=>{
+    let pot=0;
+    g.rounds.forEach(r=>r.out.forEach(id=>{elims[id]++;paid[id]+=ELIM_FEE;pot+=ELIM_FEE;}));
+    if(g.winner){ wins[g.winner]++; earned[g.winner]+=pot; }
+  });
+  const completed=games.filter(g=>g.winner).length;
+  const incomplete=games.length-completed;
+  $('#sq-summary').innerHTML=[
+    `<div class="sq-pill"><b>${games.length}</b> ${games.length===1?'игра':'игр'}</div>`,
+    `<div class="sq-pill"><b>${IDS.length}</b> участников</div>`,
+    `<div class="sq-pill">GW1–GW${done||'?'} сыграно</div>`,
+    incomplete?`<div class="sq-pill">игра ${games.length} <b>в процессе</b></div>`:''
+  ].join('');
+
+  const maxW=Math.max(0,...IDS.map(id=>wins[id]));
+  const byW=IDS.slice().sort((a,b)=>wins[b]-wins[a]||earned[b]-earned[a]);
+  $('#sq-lead').innerHTML=byW.map(id=>{
+    const w=wins[id], cls=w===maxW&&w>0?'gold':w>0?'':'zero';
+    return `<div class="sq-w ${cls}"><div class="n">${first(nm(id))}</div><div class="c">${w}</div><div class="k">${w===1?'победа':'побед'}</div></div>`;
+  }).join('');
+
+  const byNet=IDS.slice().sort((a,b)=>(earned[b]-paid[b])-(earned[a]-paid[a]));
+  $('#sq-fin').innerHTML=byNet.map(id=>{
+    const net=earned[id]-paid[id], cls=net>0?'pos':net<0?'neg':'';
+    const ns=net>0?'+'+fmtT(net):net<0?'−'+fmtT(Math.abs(net)):'₸0';
+    return `<div class="sq-fc ${cls}"><div class="n">${first(nm(id))}</div><div class="t">${tm(id)}</div>
+      <div class="net">${ns}</div>
+      <div class="row"><span>вылеты</span><span>${fmtT(paid[id])} · ${elims[id]}×</span></div>
+      <div class="row"><span>выигрыш</span><span>${fmtT(earned[id])} · ${wins[id]}★</span></div></div>`;
+  }).join('');
+
+  function squidTree(g,gi){
+    const R=g.rounds, N=R.length;
+    const starters=[...R[0].safe,...R[0].out,...(R[0].champ?[R[0].champ]:[])];
+    const info={};
+    starters.forEach(id=>info[id]={elimAt:null,aliveTo:-1,champ:false,cells:{}});
+    R.forEach((r,ri)=>{
+      const present=[...r.safe,...r.out,...(r.champ?[r.champ]:[])];
+      present.forEach(id=>{
+        let st='safe'; if(r.champ===id)st='champ'; else if(r.out.includes(id))st='out';
+        info[id].cells[ri]={score:gwScore[r.gw][id],st}; info[id].aliveTo=ri;
+        if(st==='out')info[id].elimAt=ri; if(st==='champ')info[id].champ=true;
+      });
+    });
+    const depth=id=>{const x=info[id];
+      if(x.champ)return 1e6;
+      if(x.elimAt===null)return 5e5+x.aliveTo*1000+x.cells[x.aliveTo].score;
+      return x.elimAt*1e4+x.cells[x.elimAt].score;};
+    const centered=arr=>{const o=[];arr.forEach((it,i)=>{i%2===0?o.push(it):o.unshift(it);});return o;};
+    const cols=R.map((r,ri)=>centered(starters.filter(id=>ri in info[id].cells).sort((a,b)=>depth(b)-depth(a))));
+    const champ=g.winner, hasApex=!!champ;
+    const NW=80,NH=24,RH=32,CG=124,HH=36,PX=12,PY=12;
+    const maxRows=Math.max(...cols.map(c=>c.length));
+    const totalCols=N+(hasApex?1:0);
+    const W=PX*2+(totalCols-1)*CG+NW, Hrows=maxRows*RH, Htot=HH+Hrows+PY*2;
+    const colX=c=>PX+c*CG;
+    const nodeY=(c,i,k)=>HH+PY+(maxRows-k)*RH/2+i*RH+(RH-NH)/2;
+    const pos={};
+    cols.forEach((entr,c)=>entr.forEach((id,i)=>{pos[id+'|'+c]=[colX(c),nodeY(c,i,entr.length)];}));
+    const apex=hasApex?[colX(N),HH+PY+Hrows/2-NH/2]:null;
+    let paths='';
+    for(let c=0;c<N;c++){
+      cols[c].forEach(id=>{
+        const st=info[id].cells[c].st;
+        if((st==='safe'||st==='champ')&&(c+1)<N&&pos[id+'|'+(c+1)]){
+          let [x1,y1]=pos[id+'|'+c]; let [x2,y2]=pos[id+'|'+(c+1)];
+          x1+=NW; y1+=NH/2; y2+=NH/2; const dx=(x2-x1)/2;
+          paths+=`<path class="sq-edge" d="M${x1} ${y1} C${x1+dx} ${y1} ${x2-dx} ${y2} ${x2} ${y2}"/>`;
+        }
+        if(st==='champ'&&hasApex){
+          let [x1,y1]=pos[id+'|'+c]; const [ax,ay]=apex;
+          x1+=NW; y1+=NH/2; const ay2=ay+NH/2, dx=(ax-x1)/2;
+          paths+=`<path class="sq-edge" d="M${x1} ${y1} C${x1+dx} ${y1} ${ax-dx} ${ay2} ${ax} ${ay2}"/>`;
+        }
+      });
+    }
+    let heads='';
+    R.forEach((r,c)=>{const cx=colX(c)+NW/2;
+      heads+=`<text class="sq-h-gw" x="${cx}" y="15" text-anchor="middle">GW${r.gw}</text>`;
+      heads+=`<text class="sq-h-avg" x="${cx}" y="28" text-anchor="middle">ср ${r.avg.toFixed(1)}</text>`;});
+    if(hasApex){const cx=colX(N)+NW/2; heads+=`<text class="sq-h-gw" x="${cx}" y="15" text-anchor="middle">ИТОГ</text>`;}
+    const nodeSvg=(x,y,short,score,st,tr)=>{
+      const label=(tr?'🏆 ':'')+short+' · '+score;
+      return `<g class="sq-node ${st}"><rect x="${x}" y="${y}" width="${NW}" height="${NH}" rx="6"/>`+
+             `<text x="${x+NW/2}" y="${y+NH/2+3.5}" text-anchor="middle">${label}</text></g>`;
+    };
+    let nodes='';
+    cols.forEach((entr,c)=>entr.forEach(id=>{const cell=info[id].cells[c]; const [x,y]=pos[id+'|'+c];
+      nodes+=nodeSvg(x,y,E[id].short,cell.score,cell.st,false);}));
+    if(hasApex){const [ax,ay]=apex; nodes+=nodeSvg(ax,ay,E[champ].short,info[champ].cells[N-1].score,'champ',true);}
+    const svg=`<svg class="sq-tree" viewBox="0 0 ${W} ${Htot}" width="${W}" height="${Htot}" xmlns="http://www.w3.org/2000/svg">${heads}${paths}${nodes}</svg>`;
+    const gwFrom=R[0].gw, gwTo=R[N-1].gw;
+    const badge=champ?`<div class="sq-badge">★ ${first(nm(champ))}</div>`:`<div class="sq-badge inc">в процессе</div>`;
+    return `<div class="sq-game"><div class="sq-gh">
+      <div class="sq-gl">ИГРА ${gi+1}</div><div class="sq-gw">GW${gwFrom}${gwTo!==gwFrom?'–GW'+gwTo:''}</div>${badge}
+    </div><div class="sq-tree-wrap">${svg}</div></div>`;
+  }
+  $('#sq-games').innerHTML=games.map((g,gi)=>squidTree(g,gi)).join('') || '<div class="empty">игры начнутся после первых туров</div>';
+
+  // ---- BANK ----
+  const losses={},draws={};
+  IDS.forEach(id=>{losses[id]=0;draws[id]=0;});
+  DATA.matches.forEach(m=>{
+    if(m.p1<m.p2) losses[m.e1]++;
+    else if(m.p2<m.p1) losses[m.e2]++;
+    else { draws[m.e1]++; draws[m.e2]++; }
+  });
+  const RATE=500;
+  const totalLosses=IDS.reduce((s,id)=>s+losses[id],0);
+  const totalDraws=IDS.reduce((s,id)=>s+draws[id],0)/2;
+  $('#bank-metrics').innerHTML=[
+    ['Всего в кассе',fmtT(totalLosses*RATE),`${done} тур(ов) сыграно`],
+    ['Ставка',fmtT(RATE),'за поражение'],
+    ['Поражений',totalLosses,'оплачено'],
+    ['Ничьих',totalDraws,'без оплаты'],
+  ].map(([k,v,s])=>`<div class="bm"><div class="k">${k}</div><div class="v">${v}</div><div class="s">${s}</div></div>`).join('');
+
+  const bankSorted=IDS.slice().sort((a,b)=>losses[b]-losses[a]);
+  const maxL=Math.max(1,...IDS.map(id=>losses[id]));
+  $('#bank-rows').innerHTML=bankSorted.map((id,i)=>{
+    const l=losses[id], paidB=l*RATE, pct=l/maxL*100;
+    const worst=i===0&&l>0, best=i===bankSorted.length-1;
+    const bc=worst?'var(--loss)':best?'var(--accent)':'#5a5a80';
+    const pc=worst?'worst':best?'best':'mid';
+    return `<div class="bank-row"><div class="bank-rk">${i+1}</div>
+      <div class="bank-nb"><div class="bank-nm">${first(nm(id))}</div><div class="bank-tm">${tm(id)}</div></div>
+      <div class="bank-bw"><div class="bank-bf" style="width:${pct}%;background:${bc}"></div></div>
+      <div class="bank-l">${l}L${draws[id]?' · '+draws[id]+'D':''}</div>
+      <div class="bank-p ${pc}">${fmtT(paidB)}</div></div>`;
+  }).join('');
+})();
+</script>
