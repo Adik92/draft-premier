@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
-"""Refresh the DATA block inside draft.html from the live FPL Draft API.
+"""Refresh the DATA block inside index.html from the live FPL Draft API.
 
 Usage:
     python refresh.py
 
 Fetches the league details, rebuilds the embedded `const DATA = {...}` block
-and writes it back into draft.html (UTF-8, so Cyrillic/CJK team names stay
-intact). It does NOT publish the artifact — publishing is done through Claude
-(Claude Code "Artifact" tool). The dashboard computes standings, stats, H2H,
-the Squid Game funnel and the bank entirely in-browser from this DATA block.
+and writes it back into index.html (UTF-8, so Cyrillic/CJK team names stay
+intact). Runs both locally and in GitHub Actions (hourly), which commits the
+file so GitHub Pages serves the latest results automatically. The dashboard
+computes standings, stats, H2H, the Squid Game funnel and the bank entirely
+in-browser from this DATA block.
 """
 import json
 import datetime
@@ -17,7 +18,7 @@ import urllib.request
 
 LEAGUE_ID = 21542
 API = f"https://draft.premierleague.com/api/league/{LEAGUE_ID}/details"
-HTML = "draft.html"
+HTML = "index.html"
 
 
 def build_data():
