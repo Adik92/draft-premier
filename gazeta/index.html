@@ -443,7 +443,7 @@ main:focus{outline:none}
   <div class="np-top">
     <span class="ed" id="edition"></span>
     <div class="tools">
-      <div class="voice" role="group" aria-label="Стиль текстов"><button type="button" data-voice="paper">Газета</button><button type="button" data-voice="bro">Братва</button></div>
+      <div class="voice" role="group" aria-label="Стиль текстов: газета или мужики"><button type="button" data-voice="paper">Газета</button><button type="button" data-voice="bro">Мужики</button></div>
       <label class="me">Я в лиге: <select id="me-sel" aria-label="Выберите себя"></select></label>
       <span id="cd-top"></span>
     </div>
@@ -765,9 +765,9 @@ function horo(g,id){
   return [`Марс в зоне вратаря. Против ${NA(opp)} — только атака.`,`Луна благоволит фаворитам (кф ${fmtK(k)}). Только не проспите вейверы.`,`Звёзды за вас, ${N(opp)} — против. Решат дифференциалы.`][v];
 }
 
-/* =========================================================== «Братва»
+/* =========================================================== «Мужики»
    Same facts as the newspaper, told the way brothers talk in the group chat.
-   Switch in the top bar (localStorage 'voice'); «Братва» is the default. */
+   Switch in the top bar (localStorage 'voice'); «Мужики» is the default. */
 let VOICE=LS.get('voice')==='paper'?'paper':'bro';
 const BRO=()=>VOICE==='bro';
 const pick=(arr,seed)=>arr[Math.abs(seed|0)%arr.length];
@@ -796,7 +796,7 @@ function storyBro(g){
 
   // разбор
   const hh=gi.hero,hx=gi.resOf(hh),sp=gi.spoon,sx=gi.resOf(sp);
-  let p1=`Короче, братья, разбор. `+(gi.heroes.length>1?`${andList(gi.heroes)} выдали по ${gi.s[hh]} — делят звание лучших в туре.`
+  let p1=pick(['Короче, мужики, разбор. ','Короче, джиги, разбор. ','Так, мужики, разбор по туру. '],g)+(gi.heroes.length>1?`${andList(gi.heroes)} выдали по ${gi.s[hh]} — делят звание лучших в туре.`
     :`${N(hh)} выдал ${gi.s[hh]} — лучший в туре — и `+(hx.r==='W'?`вынес ${NA(hx.opp)} ${hx.my}:${hx.th}.`:hx.r==='L'?`всё равно слил ${ND(hx.opp)} ${hx.my}:${hx.th}. Бывает и такое.`:`разошёлся миром с ${NI(hx.opp)}.`));
   if(gi.robbed.length&&!gi.heroes.includes(gi.robbed[0])){const r=gi.robbed[0];p1+=` ${N(r)}, бро, у тебя ${ordM(gi.order.indexOf(r)+1)} результат тура, и ты в минусе. Это не футбол, это рулетка.`;}
   p1+=gi.spoons.length>1?` Меньше всех — ${andList(gi.spoons)}, по ${gi.s[sp]}. Ребят, ну вы чего.`
@@ -812,11 +812,11 @@ function storyBro(g){
     :sqr.out.length===1?` В «Кальмаре» №${sqn} на выход ${N(sqr.out[0])} — ${pl(sqr.safe.length,'остался','осталось','осталось')} ${sqr.safe.length}.`
     :` В «Кальмаре» №${sqn} на выход сразу ${CROWD[sqr.out.length]||sqr.out.length}: ${andList(sqr.out)}.`;}
   const gl=gi.ms.filter(m=>winnerOf(m)!==null).length;
-  p2+=gl?` В кассу ещё ${fmtT(gl*500)}, там уже ${fmtT(s.kTotal)} — ${pick(['копим на той','скоро хватит на той','той не за горами'],g)}.`:` Одни ничьи — касса голодает, всё те же ${fmtT(s.kTotal)}.`;
+  p2+=gl?` В кассу ещё ${fmtT(gl*500)}, там уже ${fmtT(s.kTotal)} — ${pick(['копим на той','скоро хватит на той','джиги, той не за горами'],g)}.`:` Одни ничьи — касса голодает, всё те же ${fmtT(s.kTotal)}.`;
 
   // слово старшего
   const avgs=s.gws.map(x=>sum(IDS.map(id=>score[x][id]))/IDS.length),season=sum(avgs)/avgs.length,v=g%3;let quote;
-  if(s.gws.length>=3&&gi.avg<=Math.min(...avgs))quote=`Средний по туру — ${dec(gi.avg)}, худший в сезоне. Братья, замены сами себя не сделают.`;
+  if(s.gws.length>=3&&gi.avg<=Math.min(...avgs))quote=`Средний по туру — ${dec(gi.avg)}, худший в сезоне. ${pick(['Мужики','Джиги'],g)}, замены сами себя не сделают.`;
   else if(s.gws.length>=3&&gi.avg>=Math.max(...avgs))quote=`Средний по туру — ${dec(gi.avg)}, лучший в сезоне. Вот это я понимаю — проснулись.`;
   else if(REDRAFT.includes(g))quote=gi.avg<season?`Средний по туру — ${dec(gi.avg)}. Передрафт сделали, а играем как раньше. Состав поменяли, голову забыли.`:`Средний по туру — ${dec(gi.avg)}. Передрафт кому-то явно зашёл.`;
   else if(gi.avg<season)quote=pick([`Средний — ${dec(gi.avg)} при сезонных ${dec(season)}. Футбол был, очки не завезли.`,`${dec(gi.avg)} в среднем. Защитники довольны, нападающие пусть объяснятся в чате.`,`Средний — ${dec(gi.avg)}. Кто-то опять оставил на банке не тех. Не будем показывать пальцем.`],v);
@@ -826,11 +826,11 @@ function storyBro(g){
 function awardsBro(g){
   const s=S(g),gi=GI(g),a=[];
   const sp=gi.spoon,sx=gi.resOf(sp);
-  if(gi.spoons.length>1)a.push(['🥄','Деревянная ложка',andList(gi.spoons),`По ${och(gi.s[sp])} — делят дно тура. Братья по несчастью.`,`#players/${sp}`]);
+  if(gi.spoons.length>1)a.push(['🥄','Деревянная ложка',andList(gi.spoons),`По ${och(gi.s[sp])} — делят дно тура. ${pick(['Мужики','Джиги'],g)} по несчастью.`,`#players/${sp}`]);
   else a.push(['🥄','Деревянная ложка',N(sp),`${och(gi.s[sp])}, последний в туре`+(sp===gi.leaderBefore?(s.table[0].id===sp?' и первый в таблице. Брат, ты лидер или турист?':', и корона улетела. Ну ты чего, брат.'):sx.r==='W'?'. И всё равно победа — как так, брат?':'. Ну хотя бы не скучно.'),`#players/${sp}`]);
   if(gi.robbed.length){const r=gi.robbed[0],x=gi.resOf(r),beats=IDS.filter(j=>j!==r&&gi.s[r]>gi.s[j]).length;
     a.push(['🔫','Обнесли',N(r),`${och(gi.s[r])}, разнёс бы ${beats} из ${IDS.length-1}, но выпал ${N(x.opp)}. Это не поражение, это разбой средь бела дня.`,`#h2h/${r}/${x.opp}`]);}
-  else if(!winnerOf(gi.blow))a.push(['🤝','Все братья','Все','Ни одной победы, все матчи вничью. Касса в шоке, братья обнялись.','#table']);
+  else if(!winnerOf(gi.blow))a.push(['🤝','Мир, дружба, жвачка','Все','Ни одной победы, все матчи вничью. Касса в шоке, мужики обнялись.','#table']);
   else{const m=gi.blow,w=winnerOf(m),l=w===m.e1?m.e2:m.e1;a.push(['💥','Разнос тура',N(w),`Разнёс ${NA(l)} ${score[g][w]}:${score[g][l]}, разница ${och(gi.margin(m))}. ${N(l)}, брат, мы всё видели.`,`#h2h/${w}/${l}`]);}
   if(gi.stole.length){const w=gi.stole[0],x=gi.resOf(w);a.push(['🍀','Украл победу',N(w),`${gi.s[w]} при среднем ${dec(gi.avg)} — и всё равно тащит. ${N(x.opp)} уже строчит в VAR, ответ придёт к следующему сезону.`,`#h2h/${w}/${x.opp}`]);}
   else{const m=gi.thr;a.push(['🎢','На тоненького',`${N(m.e1)} и ${N(m.e2)}`,`${m.p1}:${m.p2}, разница ${och(gi.margin(m))}. Кто досмотрел до конца — тот поседел.`,`#h2h/${m.e1}/${m.e2}`]);}
@@ -865,7 +865,7 @@ function tagBro(gi,m){
   if(m===gi.blow)return ['РАЗНОС','hot',`разница ${och(gi.margin(m))}`];
   return ['','',''];
 }
-function setVoice(v){VOICE=v==='bro'?'bro':'paper';LS.set('voice',VOICE);render();toast(BRO()?'Режим «Братва» включён, брат':'Снова газета — всё чинно');}
+function setVoice(v){VOICE=v==='bro'?'bro':'paper';LS.set('voice',VOICE);render();toast(BRO()?'Режим «Мужики» включён, брат':'Снова газета — всё чинно');}
 
 /* =========================================================== UI pieces */
 const SIGNS='♈♉♊♋♌♍♎♏';
@@ -1005,7 +1005,7 @@ function pageHome(g){
       <a class="hero-m" href="#players/${gi.hero}"><span>⭐ Игрок тура</span>${esc(N(gi.hero))} · ${och(gi.s[gi.hero])} →</a>
       <details class="report" id="report" open>
         <summary>${BRO()?'Читать разбор':'Читать репортаж'}</summary>
-        <div class="by">${BRO()?'Разбор от братвы · прямо из чата':'Спецкор «Бумеранга» · с места событий'}</div>
+        <div class="by">${BRO()?'Разбор от мужиков · прямо из чата':'Спецкор «Бумеранга» · с места событий'}</div>
         <div class="body"><p>${esc(st.report[0])}</p><p>${esc(st.report[1])}</p>
           <blockquote class="pull">«${esc(st.quote)}»<small>${BRO()?'— СЛОВО СТАРШЕГО':'— КОЛОНКА РЕДАКТОРА'}</small></blockquote></div>
       </details>
