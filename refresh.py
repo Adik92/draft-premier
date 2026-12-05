@@ -24,6 +24,7 @@ LEAGUE_ID = 21542
 BASE = "https://draft.premierleague.com/api"
 API = f"{BASE}/league/{LEAGUE_ID}/details"
 HTML_FILES = ["index.html", "gazeta/index.html"]
+TEXTS = "texts.json"   # AI-written round texts (ai_texts.py), embedded as DATA.texts
 
 
 def fetch(url):
@@ -168,16 +169,25 @@ def same_data(html, out):
     return strip(old) == strip(out)
 
 
-def main():
-    out = build_data()
+def load_texts():
+    try:
+        with open(TEXTS, encoding="utf-8") as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return {}
+
+
+def write_data(out, force=False):
+    """Embed `out` as the DATA block of every dashboard file; returns the files changed."""
     # "<" escaped so a team name like "</script>" can't break out of the <script> block
     js = json.dumps(out, ensure_ascii=False).replace("<", "\\u003c")
+    changed = []
     for path in HTML_FILES:
         if not os.path.exists(path):
             continue
         with open(path, encoding="utf-8") as f:
             html = f.read()
-        if same_data(html, out) and "--force" not in sys.argv:
+        if same_data(html, out) and not force:
             print(f"{path}: no changes")
             continue
         html = re.sub(
@@ -189,7 +199,15 @@ def main():
         )
         with open(path, "w", encoding="utf-8") as f:
             f.write(html)
+        changed.append(path)
         print(f"Updated {path}: {out['snapshot']} | GWs {out['finishedGWs']} | {len(out['matches'])} matches | next {out['next']}")
+    return changed
+
+
+def main():
+    out = build_data()
+    out["texts"] = load_texts()
+    write_data(out, force="--force" in sys.argv)
 
 
 if __name__ == "__main__":

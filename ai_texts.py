@@ -1,0 +1,214 @@
+#!/usr/bin/env python3
+"""Write the round texts of «Утренняя газета» with a neural network (GitHub Models).
+
+Runs in GitHub Actions right after refresh.py. For every finished round that has no texts yet:
+  1. renders gazeta/index.html#facts/<gw> in headless Chrome: the page itself computes the facts
+     (results, table, storylines, both template versions), so nothing is re-implemented here;
+  2. asks the model for a headline, dek, report, column and award blurbs in both voices;
+  3. checks the answer: structure, lengths, banned words, and every number must come from the facts;
+  4. saves good texts to texts.json and embeds them as DATA.texts.
+A round whose answer fails the checks is skipped: the page simply keeps its template texts.
+
+Auth: GITHUB_TOKEN (Actions with `permissions: models: read`), else `gh auth token` locally.
+
+Usage:
+    python ai_texts.py              # newest rounds without texts, at most 2 per run
+    python ai_texts.py --max 13     # backfill
+    python ai_texts.py --gw 13 --redo
+"""
+import argparse
+import html
+import json
+import os
+import pathlib
+import re
+import shutil
+import subprocess
+import sys
+import urllib.error
+import urllib.request
+
+import refresh
+
+PAGE = "gazeta/index.html"
+ENDPOINT = "https://models.github.ai/inference/chat/completions"
+MODEL = os.environ.get("AI_MODEL", "openai/gpt-4.1-mini")
+# Adik's rules: «брат»/«бро» are fine, «братья»/«братва» are not; no profanity anywhere.
+BANNED = re.compile(r"братья|братв|бля|хуй|хуё|пизд|еба[тнл]|ёба|сука|мудак|долбо", re.I)
+
+SYSTEM = """Ты пишешь тексты для «Утренней газеты» — сайта фэнтези-драфт-лиги друзей «Мужыцкий бумеранг» (FPL Draft: каждый тур матчи один на один по очкам фэнтези, 3 очка за победу, 1 за ничью).
+Тебе дают факты тура в JSON. Пиши ТОЛЬКО по фактам: не придумывай события, футболистов, цифры, причины. Каждое число в тексте должно встречаться в фактах. Имена менеджеров склоняй строго по формам из names (gen_acc — родительный и винительный, dat — дательный, instr — творительный).
+
+Два голоса:
+• paper — ироничная спортивная газета: живо, остроумно, грамотно, без сленга.
+• bro — друзья разбирают тур в общем чате: разговорно, со сленгом (вынес, слил, затащил, на чилле, без понтов, разнос, обнесли) и дружеским стёбом. Обращения: «брат», «бро», «мужики», «джиги» (джиги — сокращение от «джигиты»). НЕЛЬЗЯ слова «братья» и «братва». Без мата и оскорблений; подкалывать только за игру в фэнтези — не за внешность, семью, национальность, религию.
+
+Для каждого голоса верни:
+head — заголовок до 90 символов про главный сюжет тура. Какой сюжет главный, видно по template.<голос>.head: сюжет тот же, слова свои;
+dek — подзаголовок, 1–2 предложения, до 260 символов;
+report — ровно 2 абзаца по 250–600 символов: первый — сам тур (лучший и худший результат, сенсации, неудачники); второй — таблица, серии, Squid Game (игра на выбывание: кто набрал ниже среднего среди оставшихся — вылетает и платит ₸500 в банк игры) и касса (₸500 за каждое поражение);
+quote — колонка редактора (для bro — «слово старшего»): 1–2 фразы до 200 символов, про средний балл тура или настроение лиги;
+awards — подписи к наградам ровно в том же порядке и количестве, что template.<голос>.awards: для каждой 1–2 предложения до 220 символов про того же человека и тот же факт.
+Шаблонные тексты из template — только подсказка, какие факты важны. Не повторяй их дословно, пиши свежо и смешно.
+Ответ — строго JSON без пояснений: {"paper":{"head":"…","dek":"…","report":["…","…"],"quote":"…","awards":["…"]},"bro":{…то же…}}"""
+
+
+def read_data():
+    with open(PAGE, encoding="utf-8") as f:
+        return json.loads(refresh.DATA_RE.search(f.read()).group(1))
+
+
+def complete_gws(data):
+    """Rounds the page publishes: every match played (same rule as PEND in the page)."""
+    pend = {f["gw"] for f in data.get("fixtures") or []}
+    return sorted({m["gw"] for m in data["matches"]} - pend)
+
+
+def browser():
+    for name in (os.environ.get("CHROME"), "google-chrome", "google-chrome-stable", "chromium",
+                 "chromium-browser", "microsoft-edge", "msedge"):
+        if name and shutil.which(name):
+            return shutil.which(name)
+    edge = r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"
+    if os.path.exists(edge):
+        return edge
+    raise RuntimeError("no Chrome/Edge to render the facts")
+
+
+def facts(gw):
+    url = pathlib.Path(PAGE).resolve().as_uri() + f"#facts/{gw}"
+    out = subprocess.run([browser(), "--headless=new", "--disable-gpu", "--no-sandbox",
+                          "--virtual-time-budget=10000", "--dump-dom", url],
+                         capture_output=True, timeout=120)
+    m = re.search(r'<pre id="facts">(.*?)</pre>', out.stdout.decode("utf-8", "replace"), re.S)
+    if not m:
+        raise RuntimeError(f"facts for GW{gw} not rendered")
+    f = json.loads(html.unescape(m.group(1)))
+    if not f:
+        raise RuntimeError(f"GW{gw} is not a published round")
+    return f
+
+
+def token():
+    t = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN")
+    if t:
+        return t
+    return subprocess.run(["gh", "auth", "token"], capture_output=True, text=True, check=True).stdout.strip()
+
+
+def ask(messages):
+    body = json.dumps({"model": MODEL, "messages": messages, "temperature": 0.9, "max_tokens": 3500,
+                       "response_format": {"type": "json_object"}}).encode("utf-8")
+    req = urllib.request.Request(ENDPOINT, data=body, method="POST", headers={
+        "Authorization": f"Bearer {token()}", "Content-Type": "application/json",
+        "Accept": "application/json"})
+    try:
+        with urllib.request.urlopen(req, timeout=180) as r:
+            raw = r.read().decode("utf-8")
+    except urllib.error.HTTPError as e:
+        raise RuntimeError(f"GitHub Models HTTP {e.code}: {e.read().decode('utf-8', 'replace')[:300]}")
+    try:
+        return json.loads(raw)["choices"][0]["message"]["content"]
+    except (ValueError, KeyError, IndexError):
+        raise RuntimeError(f"unexpected answer: {raw[:300]}")
+
+
+NUM = re.compile(r"\d+(?:[ \u00a0\u202f]\d{3})*(?:[.,]\d+)?")
+
+
+def numbers(s):
+    out = set()
+    for n in NUM.findall(s):
+        x = float(re.sub(r"[ \u00a0\u202f]", "", n).replace(",", "."))
+        out.add(str(int(x)) if x == int(x) else f"{x:.1f}")
+    return out
+
+
+def check(ans, f):
+    """List of problems; empty means the texts can be published."""
+    allowed = numbers(json.dumps(f, ensure_ascii=False)) | {str(i) for i in range(6)}
+    probs = []
+    for v in ("paper", "bro"):
+        t = ans.get(v) if isinstance(ans, dict) else None
+        if not isinstance(t, dict):
+            probs.append(f"нет блока {v}")
+            continue
+        def need(key, lo, hi, val=None):
+            val = t.get(key) if val is None else val
+            if not isinstance(val, str) or not lo <= len(val.strip()) <= hi:
+                probs.append(f"{v}.{key}: нужна строка {lo}–{hi} символов")
+                return ""
+            return val
+        parts = [need("head", 10, 110), need("dek", 20, 320), need("quote", 10, 260)]
+        rep, aw, n_aw = t.get("report"), t.get("awards"), len(f["template"][v]["awards"])
+        if not isinstance(rep, list) or len(rep) != 2:
+            probs.append(f"{v}.report: нужно ровно 2 абзаца")
+        else:
+            parts += [need(f"report[{i}]", 120, 900, p) for i, p in enumerate(rep)]
+        if not isinstance(aw, list) or len(aw) != n_aw:
+            probs.append(f"{v}.awards: нужно ровно {n_aw} подписей")
+        else:
+            parts += [need(f"awards[{i}]", 10, 300, a) for i, a in enumerate(aw)]
+        text = " ".join(parts)
+        extra = numbers(text) - allowed
+        if extra:
+            probs.append(f"{v}: числа не из фактов: {', '.join(sorted(extra))}")
+        bad = BANNED.findall(text)
+        if bad:
+            probs.append(f"{v}: запрещённые слова: {', '.join(sorted(set(bad)))}")
+    return probs
+
+
+def write(gw, f):
+    msgs = [{"role": "system", "content": SYSTEM},
+            {"role": "user", "content": "Факты тура:\n" + json.dumps(f, ensure_ascii=False)}]
+    for attempt in range(3):
+        content = ask(msgs)
+        try:
+            ans = json.loads(content)
+        except ValueError:
+            ans, probs = None, ["ответ не JSON"]
+        else:
+            probs = check(ans, f)
+        if not probs:
+            return {"paper": ans["paper"], "bro": ans["bro"], "model": MODEL}
+        print(f"GW{gw} attempt {attempt + 1}: " + "; ".join(probs))
+        msgs += [{"role": "assistant", "content": content},
+                 {"role": "user", "content": "Исправь и верни весь JSON заново: " + "; ".join(probs)}]
+    return None
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--max", type=int, default=2)
+    ap.add_argument("--gw", type=int)
+    ap.add_argument("--redo", action="store_true")
+    a = ap.parse_args()
+    data, texts = read_data(), refresh.load_texts()
+    gws = [a.gw] if a.gw else [g for g in reversed(complete_gws(data)) if a.redo or str(g) not in texts]
+    done = 0
+    for gw in gws[:max(a.max, 0)]:
+        try:
+            t = write(gw, facts(gw))
+        except Exception as exc:  # the page falls back to templates, so never fail the workflow
+            print(f"GW{gw}: skipped — {exc}")
+            continue
+        if t:
+            texts[str(gw)] = t
+            done += 1
+            print(f"GW{gw}: «{t['paper']['head']}» / «{t['bro']['head']}»")
+        else:
+            print(f"GW{gw}: texts rejected, templates stay")
+    if done:
+        texts = dict(sorted(texts.items(), key=lambda kv: int(kv[0])))
+        with open(refresh.TEXTS, "w", encoding="utf-8") as fh:
+            json.dump(texts, fh, ensure_ascii=False, indent=1)
+            fh.write("\n")
+        data["texts"] = texts
+        refresh.write_data(data, force=True)
+    print(f"AI texts: {done} new, {len(texts)} rounds total")
+
+
+if __name__ == "__main__":
+    sys.stdout.reconfigure(encoding="utf-8")
+    main()

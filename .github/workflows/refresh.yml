@@ -5,10 +5,15 @@ on:
     # Каждый час в :17 (UTC; не в :00 — в начале часа GitHub пропускает запуски). Экшен сам проверит, появился ли новый тур,
     # и закоммитит index.html только при изменениях.
     - cron: "17 * * * *"
-  workflow_dispatch: {}   # кнопка ручного запуска в Actions
+  workflow_dispatch:      # кнопка ручного запуска в Actions
+    inputs:
+      ai_max:
+        description: "Сколько туров без ИИ-текстов дописать за запуск (13 — весь архив)"
+        default: "2"
 
 permissions:
   contents: write
+  models: read      # GitHub Models: тексты выпусков пишет нейросеть (ai_texts.py)
 
 concurrency:
   group: refresh
@@ -27,14 +32,24 @@ jobs:
       - name: Fetch latest results
         run: python refresh.py
 
+      # Новый доигранный тур → нейросеть пишет заголовок, разбор и награды (оба стиля).
+      # Не получилось — выпуск выходит с шаблонными текстами, поэтому шаг не роняет workflow.
+      - name: Write round texts (GitHub Models)
+        continue-on-error: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          AI_MAX: ${{ github.event.inputs.ai_max || '2' }}
+        run: python ai_texts.py --max "$AI_MAX"
+
       - name: Commit if changed
         run: |
-          if git diff --quiet -- index.html gazeta/index.html; then
+          if [ -z "$(git status --porcelain -- index.html gazeta/index.html texts.json)" ]; then
             echo "Нет изменений — новых доигранных туров нет."
             exit 0
           fi
           git config user.name  "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add index.html gazeta/index.html
+          if [ -f texts.json ]; then git add texts.json; fi
           git commit -m "Auto-refresh results ($(date -u '+%Y-%m-%d %H:%M UTC'))"
           git push

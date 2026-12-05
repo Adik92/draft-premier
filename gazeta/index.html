@@ -680,7 +680,7 @@ const BADGE_LEGEND=[['👑','лидер лиги'],['⭐','герой тура �
 function phr(x){
   return x.r==='W'?`обыграл ${NA(x.opp)} ${x.my}:${x.th}`:x.r==='L'?`уступил ${ND(x.opp)} ${x.my}:${x.th}`:`сыграл вничью с ${NI(x.opp)} ${x.my}:${x.th}`;
 }
-function story(g){
+function storyTpl(g){
   if(BRO())return storyBro(g);
   const s=S(g),P=s.prev,gi=GI(g),L1=s.table[0].id,L2=s.table[1].id,gap=s.table[0].pts-s.table[1].pts;
   const x1=gi.resOf(L1),x2=gi.resOf(L2);
@@ -729,7 +729,7 @@ function story(g){
   return {head,dek,report:[p1,p2.trim()],quote};
 }
 
-function awards(g){
+function awardsTpl(g){
   if(BRO())return awardsBro(g);
   const s=S(g),gi=GI(g),a=[];
   const sp=gi.spoon,sx=gi.resOf(sp);
@@ -866,6 +866,52 @@ function tagBro(gi,m){
   return ['','',''];
 }
 function setVoice(v){VOICE=v==='bro'?'bro':'paper';LS.set('voice',VOICE);render();toast(BRO()?'Режим «Мужики» включён, брат':'Снова газета — всё чинно');}
+
+/* =========================================================== AI texts
+   Once per finished round, CI (ai_texts.py → GitHub Models) rewrites the headline, report, column
+   and award blurbs from the facts below; they land in DATA.texts[gw][paper|bro]. Anything missing
+   or malformed falls back to the templates, so the page never depends on the network model. */
+const AI_OFF=/^#facts\//.test(location.hash);
+function aiFor(g){
+  if(AI_OFF)return null;
+  const t=((DATA.texts||{})[g]||{})[BRO()?'bro':'paper'],ok=x=>typeof x==='string'&&x.trim();
+  return t&&ok(t.head)&&ok(t.dek)&&Array.isArray(t.report)&&t.report.length&&t.report.every(ok)?t:null;
+}
+function story(g){
+  const b=storyTpl(g),t=aiFor(g);
+  return t?{head:t.head,dek:t.dek,report:t.report.slice(0,3),quote:typeof t.quote==='string'&&t.quote.trim()?t.quote:b.quote,ai:true}:b;
+}
+function awards(g){
+  const a=awardsTpl(g),t=aiFor(g);
+  if(t&&Array.isArray(t.awards)&&t.awards.length===a.length)a.forEach((x,i)=>{if(typeof t.awards[i]==='string'&&t.awards[i].trim())x[3]=t.awards[i];});
+  return a;
+}
+/* Everything the writer may use for round g: results, table, storylines and both template versions. */
+function factsFor(g){
+  const s=S(g),gi=GI(g),P=s.prev,was=VOICE,res=id=>{const x=gi.resOf(id);return {score:`${x.my}:${x.th}`,result:{W:'победа',L:'поражение',D:'ничья'}[x.r],opponent:N(x.opp)};};
+  const tpl=v=>{VOICE=v;const st=storyTpl(g);return {head:st.head,dek:st.dek,report:st.report,quote:st.quote,awards:awardsTpl(g).map(a=>({title:a[1],who:a[2],text:a[3]}))};};
+  const paper=tpl('paper'),bro=tpl('bro');VOICE=was;
+  const sqg=s.sq.games.find(G=>G.rounds.some(r=>r.gw===g)),sqr=sqg&&sqg.rounds.find(r=>r.gw===g);
+  const avgs=s.gws.map(x=>sum(IDS.map(id=>score[x][id]))/IDS.length);
+  const diff={};IDS.forEach(id=>diff[id]=s.rank[id]-s.apRank[id]);
+  const gl=gi.ms.filter(m=>winnerOf(m)!==null).length,topK=IDS.slice().sort((a,b)=>s.kassa[b]-s.kassa[a])[0];
+  return {
+    gw:g,league:DATA.league.name,redraft:REDRAFT.includes(g),
+    names:Object.fromEntries(IDS.map(id=>[N(id),{gen_acc:NA(id),dat:ND(id),instr:NI(id),team:TEAM(id)}])),
+    avg:+gi.avg.toFixed(1),seasonAvg:+(sum(avgs)/avgs.length).toFixed(1),
+    matches:gi.ms.map(m=>{VOICE='paper';const tg=tagFor(gi,m)[0];VOICE=was;return {home:N(m.e1),away:N(m.e2),score:`${m.p1}:${m.p2}`,winner:winnerOf(m)?N(winnerOf(m)):null,tag:tg||null};}),
+    roundScores:gi.order.map((id,i)=>({place:i+1,name:N(id),points:gi.s[id],...res(id)})),
+    leaderBefore:P?N(P.table[0].id):null,leaderAfter:N(s.table[0].id),gapTop2:s.table[0].pts-s.table[1].pts,
+    table:s.table.map(r=>({rank:r.rank,name:N(r.id),leaguePts:r.pts,fplPts:r.pf,move:r.move||0,streak:s.streak[r.id].k>=2?`${s.streak[r.id].k} ${{W:'побед',L:'поражений',D:'ничьих'}[s.streak[r.id].r]} подряд`:null})),
+    seasonRecord:{name:N(s.hi.id),points:s.hi.s,gw:s.hi.gw,setThisRound:s.hi.gw===g&&!!P&&P.hi.s<s.hi.s},
+    robbed:gi.robbed.map(id=>({name:N(id),points:gi.s[id],placeInRound:gi.order.indexOf(id)+1,lostTo:N(gi.resOf(id).opp)})),
+    stoleWin:gi.stole.map(id=>({name:N(id),points:gi.s[id],beat:N(gi.resOf(id).opp)})),
+    squid:sqr?{game:s.sq.games.indexOf(sqg)+1,bar:+sqr.avg.toFixed(1),eliminated:sqr.out.map(N),stillIn:sqr.safe.map(N),champion:sqr.champ?N(sqr.champ):null,pot:sqg.pot}:null,
+    kassa:{addedThisRound:gl*500,total:s.kTotal,topPayer:N(topK),topPaid:s.kassa[topK]},
+    allPlay:IDS.filter(id=>diff[id]).map(id=>({name:N(id),realRank:s.rank[id],allVsAllRank:s.apRank[id]})),
+    template:{paper,bro}
+  };
+}
 
 /* =========================================================== UI pieces */
 const SIGNS='♈♉♊♋♌♍♎♏';
@@ -1006,7 +1052,7 @@ function pageHome(g){
       <details class="report" id="report" open>
         <summary>${BRO()?'Читать разбор':'Читать репортаж'}</summary>
         <div class="by">${BRO()?'Разбор от мужиков · прямо из чата':'Спецкор «Бумеранга» · с места событий'}</div>
-        <div class="body"><p>${esc(st.report[0])}</p><p>${esc(st.report[1])}</p>
+        <div class="body">${st.report.map(p=>`<p>${esc(p)}</p>`).join('')}
           <blockquote class="pull">«${esc(st.quote)}»<small>${BRO()?'— СЛОВО СТАРШЕГО':'— КОЛОНКА РЕДАКТОРА'}</small></blockquote></div>
       </details>
     </div>
@@ -1264,6 +1310,7 @@ function pagePreseason(){
 let lastRoute=null;
 const TITLES={table:'Таблица',players:'Игроки',h2h:'Очная ставка',games:'Игры на деньги',stats:'Цифры сезона'};
 function render(){
+  if(AI_OFF){const g=+location.hash.split('/')[1];$('#main').innerHTML=`<pre id="facts">${esc(JSON.stringify(byGw[g]?factsFor(g):null))}</pre>`;return;}
   if(!LATEST){$('#me-sel').innerHTML=`<option value="">— не выбрано —</option>`+IDS.map(id=>`<option value="${id}"${id===me?' selected':''}>${esc(N(id))}</option>`).join('');$('#main').innerHTML=pagePreseason();$('#cd-top').innerHTML=cdHtml();$('#edition').textContent='Ежетурное издание драфт-лиги · нулевой выпуск';$('#tick').innerHTML='';return;}
   let {r,a,b}=parse();let html,g=LATEST;
   if(!['','issue','table','players','h2h','games','stats'].includes(r))r='';
