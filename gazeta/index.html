@@ -51,6 +51,10 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .np-top .ed{font-weight:600;color:var(--ink2)}
 .np-top .tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .np-top .me{display:flex;align-items:center;gap:6px;font-weight:600}
+.voice{display:inline-flex;border:1px solid var(--ink);border-radius:999px;overflow:hidden;background:var(--sheet)}
+.voice button{font:600 12.5px var(--ui);color:var(--ink);background:none;border:0;padding:0 12px;min-height:32px;cursor:pointer}
+.voice button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+.voice button:focus-visible{outline:2px solid var(--red);outline-offset:-2px}
 select{font:inherit;font-size:13px;font-weight:600;color:var(--ink);background:var(--sheet);border:1px solid var(--ink);border-radius:6px;padding:6px 28px 6px 10px;min-height:34px;appearance:none;
   background-image:linear-gradient(45deg,transparent 50%,var(--ink) 50%),linear-gradient(135deg,var(--ink) 50%,transparent 50%);background-position:calc(100% - 15px) 50%,calc(100% - 10px) 50%;background-size:5px 5px;background-repeat:no-repeat}
 .cd{display:inline-flex;align-items:baseline;gap:8px;background:var(--purple);color:#fff;border-radius:8px;padding:6px 12px;font-weight:600;white-space:nowrap}
@@ -244,11 +248,6 @@ a.fc:hover{transform:translateY(-3px)}
 .twin .k{font-size:11px;letter-spacing:.1em;text-transform:uppercase;font-weight:700;color:var(--red);align-self:end}
 .twin h3{font-family:var(--display);font-weight:750;font-size:24px;line-height:1.1}
 .twin p{font-family:var(--serif);font-size:15px;line-height:1.45;padding-bottom:14px;align-self:start}
-.stars{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
-.stars a,.stars div{display:flex;align-items:center;gap:8px;background:var(--sheet);border:1px solid var(--rule);border-radius:10px;padding:4px 12px 4px 4px;font-size:13.5px;text-decoration:none}
-.stars img{width:34px;height:43px;object-fit:cover;object-position:top;border-radius:6px;background:var(--paper2)}
-.stars b{display:block;font-size:14px}
-.stars small{color:var(--muted)}
 .fc-nm{font-family:var(--ui);font-weight:800;font-size:16px;text-transform:uppercase;letter-spacing:.04em;text-align:center;margin-top:8px;border-top:1px solid currentColor;padding-top:6px}
 .fc-tm{text-align:center;font-size:11px;opacity:.8;margin-bottom:8px}
 .fc-at{display:grid;grid-template-columns:1fr 1fr;gap:3px 10px}
@@ -444,6 +443,7 @@ main:focus{outline:none}
   <div class="np-top">
     <span class="ed" id="edition"></span>
     <div class="tools">
+      <div class="voice" role="group" aria-label="Стиль текстов"><button type="button" data-voice="paper">Газета</button><button type="button" data-voice="bro">Братва</button></div>
       <label class="me">Я в лиге: <select id="me-sel" aria-label="Выберите себя"></select></label>
       <span id="cd-top"></span>
     </div>
@@ -461,7 +461,7 @@ main:focus{outline:none}
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script id="data-block">
-const DATA = {"league": {"id": 21542, "name": "Мужыцкий бумеранг", "scoring": "h", "start": 1, "stop": 38}, "snapshot": "05.12.2026 11:50 UTC", "entries": [{"id": 109680, "manager": "Yergali Adambayev", "team": "Dog of War", "short": "YA"}, {"id": 109807, "manager": "Azamat Zhiyentay", "team": "哈萨克人", "short": "AZ"}, {"id": 109847, "manager": "Sagadat Serik", "team": "aVi/aMo", "short": "SS"}, {"id": 110236, "manager": "Adilbek Khalikhov", "team": "006", "short": "AK"}, {"id": 110289, "manager": "Dulat Say", "team": "Жигиттер", "short": "DS"}, {"id": 115102, "manager": "Samat Kapanov", "team": "xe11o", "short": "SK"}, {"id": 155505, "manager": "Feisal Aidar", "team": "322", "short": "FA"}, {"id": 155548, "manager": "Ilyas Karsakbayev", "team": "Jenis FK", "short": "IK"}], "matches": [{"gw": 1, "e1": 115102, "p1": 33, "e2": 109680, "p2": 39}, {"gw": 1, "e1": 155505, "p1": 37, "e2": 110289, "p2": 67}, {"gw": 1, "e1": 155548, "p1": 29, "e2": 110236, "p2": 42}, {"gw": 1, "e1": 109807, "p1": 32, "e2": 109847, "p2": 33}, {"gw": 2, "e1": 109680, "p1": 73, "e2": 109807, "p2": 33}, {"gw": 2, "e1": 109847, "p1": 23, "e2": 155548, "p2": 44}, {"gw": 2, "e1": 110236, "p1": 61, "e2": 155505, "p2": 56}, {"gw": 2, "e1": 110289, "p1": 36, "e2": 115102, "p2": 50}, {"gw": 3, "e1": 155505, "p1": 47, "e2": 109680, "p2": 39}, {"gw": 3, "e1": 155548, "p1": 41, "e2": 115102, "p2": 29}, {"gw": 3, "e1": 109807, "p1": 43, "e2": 110289, "p2": 45}, {"gw": 3, "e1": 109847, "p1": 35, "e2": 110236, "p2": 34}, {"gw": 4, "e1": 109680, "p1": 57, "e2": 109847, "p2": 46}, {"gw": 4, "e1": 110236, "p1": 48, "e2": 109807, "p2": 54}, {"gw": 4, "e1": 110289, "p1": 23, "e2": 155548, "p2": 66}, {"gw": 4, "e1": 115102, "p1": 45, "e2": 155505, "p2": 54}, {"gw": 5, "e1": 155548, "p1": 44, "e2": 109680, "p2": 46}, {"gw": 5, "e1": 109807, "p1": 48, "e2": 155505, "p2": 62}, {"gw": 5, "e1": 109847, "p1": 38, "e2": 115102, "p2": 49}, {"gw": 5, "e1": 110236, "p1": 42, "e2": 110289, "p2": 38}, {"gw": 6, "e1": 109680, "p1": 20, "e2": 110236, "p2": 55}, {"gw": 6, "e1": 110289, "p1": 33, "e2": 109847, "p2": 40}, {"gw": 6, "e1": 115102, "p1": 54, "e2": 109807, "p2": 43}, {"gw": 6, "e1": 155505, "p1": 46, "e2": 155548, "p2": 30}, {"gw": 7, "e1": 110289, "p1": 38, "e2": 109680, "p2": 59}, {"gw": 7, "e1": 115102, "p1": 45, "e2": 110236, "p2": 40}, {"gw": 7, "e1": 155505, "p1": 56, "e2": 109847, "p2": 52}, {"gw": 7, "e1": 155548, "p1": 32, "e2": 109807, "p2": 35}, {"gw": 8, "e1": 115102, "p1": 28, "e2": 109680, "p2": 37}, {"gw": 8, "e1": 155505, "p1": 40, "e2": 110289, "p2": 24}, {"gw": 8, "e1": 155548, "p1": 62, "e2": 110236, "p2": 24}, {"gw": 8, "e1": 109807, "p1": 29, "e2": 109847, "p2": 63}, {"gw": 9, "e1": 109680, "p1": 32, "e2": 109807, "p2": 35}, {"gw": 9, "e1": 109847, "p1": 67, "e2": 155548, "p2": 28}, {"gw": 9, "e1": 110236, "p1": 53, "e2": 155505, "p2": 54}, {"gw": 9, "e1": 110289, "p1": 52, "e2": 115102, "p2": 37}, {"gw": 10, "e1": 155505, "p1": 48, "e2": 109680, "p2": 38}, {"gw": 10, "e1": 155548, "p1": 60, "e2": 115102, "p2": 45}, {"gw": 10, "e1": 109807, "p1": 33, "e2": 110289, "p2": 49}, {"gw": 10, "e1": 109847, "p1": 47, "e2": 110236, "p2": 44}, {"gw": 11, "e1": 109680, "p1": 53, "e2": 109847, "p2": 40}, {"gw": 11, "e1": 110236, "p1": 21, "e2": 109807, "p2": 30}, {"gw": 11, "e1": 110289, "p1": 47, "e2": 155548, "p2": 45}, {"gw": 11, "e1": 115102, "p1": 16, "e2": 155505, "p2": 32}, {"gw": 12, "e1": 155548, "p1": 31, "e2": 109680, "p2": 70}, {"gw": 12, "e1": 109807, "p1": 46, "e2": 155505, "p2": 50}, {"gw": 12, "e1": 109847, "p1": 35, "e2": 115102, "p2": 38}, {"gw": 12, "e1": 110236, "p1": 28, "e2": 110289, "p2": 32}, {"gw": 13, "e1": 109680, "p1": 43, "e2": 110236, "p2": 45}, {"gw": 13, "e1": 110289, "p1": 38, "e2": 109847, "p2": 40}, {"gw": 13, "e1": 115102, "p1": 38, "e2": 109807, "p2": 37}, {"gw": 13, "e1": 155505, "p1": 30, "e2": 155548, "p2": 40}], "fixtures": [{"gw": 14, "e1": 110289, "e2": 109680}, {"gw": 14, "e1": 115102, "e2": 110236}, {"gw": 14, "e1": 155505, "e2": 109847}, {"gw": 14, "e1": 155548, "e2": 109807}, {"gw": 15, "e1": 115102, "e2": 109680}, {"gw": 15, "e1": 155505, "e2": 110289}, {"gw": 15, "e1": 155548, "e2": 110236}, {"gw": 15, "e1": 109807, "e2": 109847}, {"gw": 16, "e1": 109680, "e2": 109807}, {"gw": 16, "e1": 109847, "e2": 155548}, {"gw": 16, "e1": 110236, "e2": 155505}, {"gw": 16, "e1": 110289, "e2": 115102}, {"gw": 17, "e1": 155505, "e2": 109680}, {"gw": 17, "e1": 155548, "e2": 115102}, {"gw": 17, "e1": 109807, "e2": 110289}, {"gw": 17, "e1": 109847, "e2": 110236}, {"gw": 18, "e1": 109680, "e2": 109847}, {"gw": 18, "e1": 110236, "e2": 109807}, {"gw": 18, "e1": 110289, "e2": 155548}, {"gw": 18, "e1": 115102, "e2": 155505}, {"gw": 19, "e1": 155548, "e2": 109680}, {"gw": 19, "e1": 109807, "e2": 155505}, {"gw": 19, "e1": 109847, "e2": 115102}, {"gw": 19, "e1": 110236, "e2": 110289}, {"gw": 20, "e1": 109680, "e2": 110236}, {"gw": 20, "e1": 110289, "e2": 109847}, {"gw": 20, "e1": 115102, "e2": 109807}, {"gw": 20, "e1": 155505, "e2": 155548}, {"gw": 21, "e1": 110289, "e2": 109680}, {"gw": 21, "e1": 115102, "e2": 110236}, {"gw": 21, "e1": 155505, "e2": 109847}, {"gw": 21, "e1": 155548, "e2": 109807}, {"gw": 22, "e1": 115102, "e2": 109680}, {"gw": 22, "e1": 155505, "e2": 110289}, {"gw": 22, "e1": 155548, "e2": 110236}, {"gw": 22, "e1": 109807, "e2": 109847}, {"gw": 23, "e1": 109680, "e2": 109807}, {"gw": 23, "e1": 109847, "e2": 155548}, {"gw": 23, "e1": 110236, "e2": 155505}, {"gw": 23, "e1": 110289, "e2": 115102}, {"gw": 24, "e1": 155505, "e2": 109680}, {"gw": 24, "e1": 155548, "e2": 115102}, {"gw": 24, "e1": 109807, "e2": 110289}, {"gw": 24, "e1": 109847, "e2": 110236}, {"gw": 25, "e1": 109680, "e2": 109847}, {"gw": 25, "e1": 110236, "e2": 109807}, {"gw": 25, "e1": 110289, "e2": 155548}, {"gw": 25, "e1": 115102, "e2": 155505}, {"gw": 26, "e1": 155548, "e2": 109680}, {"gw": 26, "e1": 109807, "e2": 155505}, {"gw": 26, "e1": 109847, "e2": 115102}, {"gw": 26, "e1": 110236, "e2": 110289}, {"gw": 27, "e1": 109680, "e2": 110236}, {"gw": 27, "e1": 110289, "e2": 109847}, {"gw": 27, "e1": 115102, "e2": 109807}, {"gw": 27, "e1": 155505, "e2": 155548}, {"gw": 28, "e1": 110289, "e2": 109680}, {"gw": 28, "e1": 115102, "e2": 110236}, {"gw": 28, "e1": 155505, "e2": 109847}, {"gw": 28, "e1": 155548, "e2": 109807}, {"gw": 29, "e1": 115102, "e2": 109680}, {"gw": 29, "e1": 155505, "e2": 110289}, {"gw": 29, "e1": 155548, "e2": 110236}, {"gw": 29, "e1": 109807, "e2": 109847}, {"gw": 30, "e1": 109680, "e2": 109807}, {"gw": 30, "e1": 109847, "e2": 155548}, {"gw": 30, "e1": 110236, "e2": 155505}, {"gw": 30, "e1": 110289, "e2": 115102}, {"gw": 31, "e1": 155505, "e2": 109680}, {"gw": 31, "e1": 155548, "e2": 115102}, {"gw": 31, "e1": 109807, "e2": 110289}, {"gw": 31, "e1": 109847, "e2": 110236}, {"gw": 32, "e1": 109680, "e2": 109847}, {"gw": 32, "e1": 110236, "e2": 109807}, {"gw": 32, "e1": 110289, "e2": 155548}, {"gw": 32, "e1": 115102, "e2": 155505}, {"gw": 33, "e1": 155548, "e2": 109680}, {"gw": 33, "e1": 109807, "e2": 155505}, {"gw": 33, "e1": 109847, "e2": 115102}, {"gw": 33, "e1": 110236, "e2": 110289}, {"gw": 34, "e1": 109680, "e2": 110236}, {"gw": 34, "e1": 110289, "e2": 109847}, {"gw": 34, "e1": 115102, "e2": 109807}, {"gw": 34, "e1": 155505, "e2": 155548}, {"gw": 35, "e1": 110289, "e2": 109680}, {"gw": 35, "e1": 115102, "e2": 110236}, {"gw": 35, "e1": 155505, "e2": 109847}, {"gw": 35, "e1": 155548, "e2": 109807}, {"gw": 36, "e1": 115102, "e2": 109680}, {"gw": 36, "e1": 155505, "e2": 110289}, {"gw": 36, "e1": 155548, "e2": 110236}, {"gw": 36, "e1": 109807, "e2": 109847}, {"gw": 37, "e1": 109680, "e2": 109807}, {"gw": 37, "e1": 109847, "e2": 155548}, {"gw": 37, "e1": 110236, "e2": 155505}, {"gw": 37, "e1": 110289, "e2": 115102}, {"gw": 38, "e1": 155505, "e2": 109680}, {"gw": 38, "e1": 155548, "e2": 115102}, {"gw": 38, "e1": 109807, "e2": 110289}, {"gw": 38, "e1": 109847, "e2": 110236}], "next": {"gw": 15, "deadline": "2026-12-12T13:30:00Z"}, "squads": {"109680": [{"name": "Groß", "team": "BHA", "pos": 3, "pts": 79, "code": 60307}, {"name": "Van Hecke", "team": "TOT", "pos": 2, "pts": 70, "code": 469142}, {"name": "McBurnie", "team": "HUL", "pos": 4, "pts": 69, "code": 169432}], "109807": [{"name": "Haaland", "team": "MCI", "pos": 4, "pts": 89, "code": 223094}, {"name": "Muharemović", "team": "LEE", "pos": 2, "pts": 67, "code": 522047}, {"name": "Rogers", "team": "CHE", "pos": 3, "pts": 61, "code": 244850}], "109847": [{"name": "Raya", "team": "ARS", "pos": 1, "pts": 65, "code": 154561}, {"name": "Silva", "team": "BOU", "pos": 2, "pts": 61, "code": 483067}, {"name": "Calvert-Lewin", "team": "LEE", "pos": 4, "pts": 57, "code": 177815}], "110236": [{"name": "Wirtz", "team": "LIV", "pos": 3, "pts": 77, "code": 494595}, {"name": "Gibbs-White", "team": "NFO", "pos": 3, "pts": 62, "code": 222531}, {"name": "N.Jackson", "team": "AVL", "pos": 4, "pts": 60, "code": 517052}], "110289": [{"name": "De Cuyper", "team": "BHA", "pos": 2, "pts": 83, "code": 465730}, {"name": "Tavernier", "team": "BOU", "pos": 3, "pts": 77, "code": 201658}, {"name": "Trafford", "team": "LEE", "pos": 1, "pts": 64, "code": 432720}], "115102": [{"name": "Vuskovic", "team": "BHA", "pos": 2, "pts": 76, "code": 610799}, {"name": "Verbruggen", "team": "BHA", "pos": 1, "pts": 71, "code": 489639}, {"name": "Isak", "team": "LIV", "pos": 4, "pts": 70, "code": 219168}], "155505": [{"name": "Gabriel", "team": "ARS", "pos": 2, "pts": 70, "code": 226597}, {"name": "Bogle", "team": "LEE", "pos": 2, "pts": 67, "code": 226182}, {"name": "Ajer", "team": "BRE", "pos": 2, "pts": 64, "code": 191866}], "155548": [{"name": "Evanilson", "team": "BOU", "pos": 4, "pts": 76, "code": 444102}, {"name": "Barnes", "team": "NEW", "pos": 3, "pts": 75, "code": 201666}, {"name": "Hall", "team": "NEW", "pos": 2, "pts": 60, "code": 487838}]}, "twins": {"atk": {"ru": "Эрлинг Холанд", "team": "MCI", "code": 223094}, "frm": {"ru": "Флориан Вирц", "team": "LIV", "code": 494595}, "h2h": {"ru": "Вирджил ван Дейк", "team": "LIV", "code": 97032}, "stb": {"ru": "Деклан Райс", "team": "ARS", "code": 204480}, "klc": {"ru": "Коул Палмер", "team": "CHE", "code": 244851}, "lucky": {"ru": "Бруну Фернандеш", "team": "MUN", "code": 141746}, "unlucky": {"ru": "Джордан Пикфорд", "team": "EVE", "code": 111234}, "wild": {"ru": "Александер Исак", "team": "LIV", "code": 219168}}, "totalMatches": 152, "finishedGWs": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]};
+const DATA = {"league": {"id": 21542, "name": "Мужыцкий бумеранг", "scoring": "h", "start": 1, "stop": 38}, "snapshot": "05.12.2026 11:57 UTC", "entries": [{"id": 109680, "manager": "Yergali Adambayev", "team": "Dog of War", "short": "YA"}, {"id": 109807, "manager": "Azamat Zhiyentay", "team": "哈萨克人", "short": "AZ"}, {"id": 109847, "manager": "Sagadat Serik", "team": "aVi/aMo", "short": "SS"}, {"id": 110236, "manager": "Adilbek Khalikhov", "team": "006", "short": "AK"}, {"id": 110289, "manager": "Dulat Say", "team": "Жигиттер", "short": "DS"}, {"id": 115102, "manager": "Samat Kapanov", "team": "xe11o", "short": "SK"}, {"id": 155505, "manager": "Feisal Aidar", "team": "322", "short": "FA"}, {"id": 155548, "manager": "Ilyas Karsakbayev", "team": "Jenis FK", "short": "IK"}], "matches": [{"gw": 1, "e1": 115102, "p1": 33, "e2": 109680, "p2": 39}, {"gw": 1, "e1": 155505, "p1": 37, "e2": 110289, "p2": 67}, {"gw": 1, "e1": 155548, "p1": 29, "e2": 110236, "p2": 42}, {"gw": 1, "e1": 109807, "p1": 32, "e2": 109847, "p2": 33}, {"gw": 2, "e1": 109680, "p1": 73, "e2": 109807, "p2": 33}, {"gw": 2, "e1": 109847, "p1": 23, "e2": 155548, "p2": 44}, {"gw": 2, "e1": 110236, "p1": 61, "e2": 155505, "p2": 56}, {"gw": 2, "e1": 110289, "p1": 36, "e2": 115102, "p2": 50}, {"gw": 3, "e1": 155505, "p1": 47, "e2": 109680, "p2": 39}, {"gw": 3, "e1": 155548, "p1": 41, "e2": 115102, "p2": 29}, {"gw": 3, "e1": 109807, "p1": 43, "e2": 110289, "p2": 45}, {"gw": 3, "e1": 109847, "p1": 35, "e2": 110236, "p2": 34}, {"gw": 4, "e1": 109680, "p1": 57, "e2": 109847, "p2": 46}, {"gw": 4, "e1": 110236, "p1": 48, "e2": 109807, "p2": 54}, {"gw": 4, "e1": 110289, "p1": 23, "e2": 155548, "p2": 66}, {"gw": 4, "e1": 115102, "p1": 45, "e2": 155505, "p2": 54}, {"gw": 5, "e1": 155548, "p1": 44, "e2": 109680, "p2": 46}, {"gw": 5, "e1": 109807, "p1": 48, "e2": 155505, "p2": 62}, {"gw": 5, "e1": 109847, "p1": 38, "e2": 115102, "p2": 49}, {"gw": 5, "e1": 110236, "p1": 42, "e2": 110289, "p2": 38}, {"gw": 6, "e1": 109680, "p1": 20, "e2": 110236, "p2": 55}, {"gw": 6, "e1": 110289, "p1": 33, "e2": 109847, "p2": 40}, {"gw": 6, "e1": 115102, "p1": 54, "e2": 109807, "p2": 43}, {"gw": 6, "e1": 155505, "p1": 46, "e2": 155548, "p2": 30}, {"gw": 7, "e1": 110289, "p1": 38, "e2": 109680, "p2": 59}, {"gw": 7, "e1": 115102, "p1": 45, "e2": 110236, "p2": 40}, {"gw": 7, "e1": 155505, "p1": 56, "e2": 109847, "p2": 52}, {"gw": 7, "e1": 155548, "p1": 32, "e2": 109807, "p2": 35}, {"gw": 8, "e1": 115102, "p1": 28, "e2": 109680, "p2": 37}, {"gw": 8, "e1": 155505, "p1": 40, "e2": 110289, "p2": 24}, {"gw": 8, "e1": 155548, "p1": 62, "e2": 110236, "p2": 24}, {"gw": 8, "e1": 109807, "p1": 29, "e2": 109847, "p2": 63}, {"gw": 9, "e1": 109680, "p1": 32, "e2": 109807, "p2": 35}, {"gw": 9, "e1": 109847, "p1": 67, "e2": 155548, "p2": 28}, {"gw": 9, "e1": 110236, "p1": 53, "e2": 155505, "p2": 54}, {"gw": 9, "e1": 110289, "p1": 52, "e2": 115102, "p2": 37}, {"gw": 10, "e1": 155505, "p1": 48, "e2": 109680, "p2": 38}, {"gw": 10, "e1": 155548, "p1": 60, "e2": 115102, "p2": 45}, {"gw": 10, "e1": 109807, "p1": 33, "e2": 110289, "p2": 49}, {"gw": 10, "e1": 109847, "p1": 47, "e2": 110236, "p2": 44}, {"gw": 11, "e1": 109680, "p1": 53, "e2": 109847, "p2": 40}, {"gw": 11, "e1": 110236, "p1": 21, "e2": 109807, "p2": 30}, {"gw": 11, "e1": 110289, "p1": 47, "e2": 155548, "p2": 45}, {"gw": 11, "e1": 115102, "p1": 16, "e2": 155505, "p2": 32}, {"gw": 12, "e1": 155548, "p1": 31, "e2": 109680, "p2": 70}, {"gw": 12, "e1": 109807, "p1": 46, "e2": 155505, "p2": 50}, {"gw": 12, "e1": 109847, "p1": 35, "e2": 115102, "p2": 38}, {"gw": 12, "e1": 110236, "p1": 28, "e2": 110289, "p2": 32}, {"gw": 13, "e1": 109680, "p1": 43, "e2": 110236, "p2": 45}, {"gw": 13, "e1": 110289, "p1": 38, "e2": 109847, "p2": 40}, {"gw": 13, "e1": 115102, "p1": 38, "e2": 109807, "p2": 37}, {"gw": 13, "e1": 155505, "p1": 30, "e2": 155548, "p2": 40}], "fixtures": [{"gw": 14, "e1": 110289, "e2": 109680}, {"gw": 14, "e1": 115102, "e2": 110236}, {"gw": 14, "e1": 155505, "e2": 109847}, {"gw": 14, "e1": 155548, "e2": 109807}, {"gw": 15, "e1": 115102, "e2": 109680}, {"gw": 15, "e1": 155505, "e2": 110289}, {"gw": 15, "e1": 155548, "e2": 110236}, {"gw": 15, "e1": 109807, "e2": 109847}, {"gw": 16, "e1": 109680, "e2": 109807}, {"gw": 16, "e1": 109847, "e2": 155548}, {"gw": 16, "e1": 110236, "e2": 155505}, {"gw": 16, "e1": 110289, "e2": 115102}, {"gw": 17, "e1": 155505, "e2": 109680}, {"gw": 17, "e1": 155548, "e2": 115102}, {"gw": 17, "e1": 109807, "e2": 110289}, {"gw": 17, "e1": 109847, "e2": 110236}, {"gw": 18, "e1": 109680, "e2": 109847}, {"gw": 18, "e1": 110236, "e2": 109807}, {"gw": 18, "e1": 110289, "e2": 155548}, {"gw": 18, "e1": 115102, "e2": 155505}, {"gw": 19, "e1": 155548, "e2": 109680}, {"gw": 19, "e1": 109807, "e2": 155505}, {"gw": 19, "e1": 109847, "e2": 115102}, {"gw": 19, "e1": 110236, "e2": 110289}, {"gw": 20, "e1": 109680, "e2": 110236}, {"gw": 20, "e1": 110289, "e2": 109847}, {"gw": 20, "e1": 115102, "e2": 109807}, {"gw": 20, "e1": 155505, "e2": 155548}, {"gw": 21, "e1": 110289, "e2": 109680}, {"gw": 21, "e1": 115102, "e2": 110236}, {"gw": 21, "e1": 155505, "e2": 109847}, {"gw": 21, "e1": 155548, "e2": 109807}, {"gw": 22, "e1": 115102, "e2": 109680}, {"gw": 22, "e1": 155505, "e2": 110289}, {"gw": 22, "e1": 155548, "e2": 110236}, {"gw": 22, "e1": 109807, "e2": 109847}, {"gw": 23, "e1": 109680, "e2": 109807}, {"gw": 23, "e1": 109847, "e2": 155548}, {"gw": 23, "e1": 110236, "e2": 155505}, {"gw": 23, "e1": 110289, "e2": 115102}, {"gw": 24, "e1": 155505, "e2": 109680}, {"gw": 24, "e1": 155548, "e2": 115102}, {"gw": 24, "e1": 109807, "e2": 110289}, {"gw": 24, "e1": 109847, "e2": 110236}, {"gw": 25, "e1": 109680, "e2": 109847}, {"gw": 25, "e1": 110236, "e2": 109807}, {"gw": 25, "e1": 110289, "e2": 155548}, {"gw": 25, "e1": 115102, "e2": 155505}, {"gw": 26, "e1": 155548, "e2": 109680}, {"gw": 26, "e1": 109807, "e2": 155505}, {"gw": 26, "e1": 109847, "e2": 115102}, {"gw": 26, "e1": 110236, "e2": 110289}, {"gw": 27, "e1": 109680, "e2": 110236}, {"gw": 27, "e1": 110289, "e2": 109847}, {"gw": 27, "e1": 115102, "e2": 109807}, {"gw": 27, "e1": 155505, "e2": 155548}, {"gw": 28, "e1": 110289, "e2": 109680}, {"gw": 28, "e1": 115102, "e2": 110236}, {"gw": 28, "e1": 155505, "e2": 109847}, {"gw": 28, "e1": 155548, "e2": 109807}, {"gw": 29, "e1": 115102, "e2": 109680}, {"gw": 29, "e1": 155505, "e2": 110289}, {"gw": 29, "e1": 155548, "e2": 110236}, {"gw": 29, "e1": 109807, "e2": 109847}, {"gw": 30, "e1": 109680, "e2": 109807}, {"gw": 30, "e1": 109847, "e2": 155548}, {"gw": 30, "e1": 110236, "e2": 155505}, {"gw": 30, "e1": 110289, "e2": 115102}, {"gw": 31, "e1": 155505, "e2": 109680}, {"gw": 31, "e1": 155548, "e2": 115102}, {"gw": 31, "e1": 109807, "e2": 110289}, {"gw": 31, "e1": 109847, "e2": 110236}, {"gw": 32, "e1": 109680, "e2": 109847}, {"gw": 32, "e1": 110236, "e2": 109807}, {"gw": 32, "e1": 110289, "e2": 155548}, {"gw": 32, "e1": 115102, "e2": 155505}, {"gw": 33, "e1": 155548, "e2": 109680}, {"gw": 33, "e1": 109807, "e2": 155505}, {"gw": 33, "e1": 109847, "e2": 115102}, {"gw": 33, "e1": 110236, "e2": 110289}, {"gw": 34, "e1": 109680, "e2": 110236}, {"gw": 34, "e1": 110289, "e2": 109847}, {"gw": 34, "e1": 115102, "e2": 109807}, {"gw": 34, "e1": 155505, "e2": 155548}, {"gw": 35, "e1": 110289, "e2": 109680}, {"gw": 35, "e1": 115102, "e2": 110236}, {"gw": 35, "e1": 155505, "e2": 109847}, {"gw": 35, "e1": 155548, "e2": 109807}, {"gw": 36, "e1": 115102, "e2": 109680}, {"gw": 36, "e1": 155505, "e2": 110289}, {"gw": 36, "e1": 155548, "e2": 110236}, {"gw": 36, "e1": 109807, "e2": 109847}, {"gw": 37, "e1": 109680, "e2": 109807}, {"gw": 37, "e1": 109847, "e2": 155548}, {"gw": 37, "e1": 110236, "e2": 155505}, {"gw": 37, "e1": 110289, "e2": 115102}, {"gw": 38, "e1": 155505, "e2": 109680}, {"gw": 38, "e1": 155548, "e2": 115102}, {"gw": 38, "e1": 109807, "e2": 110289}, {"gw": 38, "e1": 109847, "e2": 110236}], "next": {"gw": 15, "deadline": "2026-12-12T13:30:00Z"}, "twins": {"atk": [{"ru": "Эрлинг Холанд", "short": "Холанд", "team": "MCI", "code": 223094}, {"ru": "Александер Исак", "short": "Исак", "team": "LIV", "code": 219168}, {"ru": "Жоао Педро", "short": "Жоао Педро", "team": "CHE", "code": 475168}], "frm": [{"ru": "Флориан Вирц", "short": "Вирц", "team": "LIV", "code": 494595}, {"ru": "Букайо Сака", "short": "Сака", "team": "ARS", "code": 223340}, {"ru": "Антуан Семеньо", "short": "Семеньо", "team": "MCI", "code": 437730}], "h2h": [{"ru": "Вирджил ван Дейк", "short": "ван Дейк", "team": "LIV", "code": 97032}, {"ru": "Габриэл Магальяйнс", "short": "Габриэл", "team": "ARS", "code": 226597}, {"ru": "Вильям Салиба", "short": "Салиба", "team": "ARS", "code": 462424}], "stb": [{"ru": "Деклан Райс", "short": "Райс", "team": "ARS", "code": 204480}, {"ru": "Мойсес Кайседо", "short": "Кайседо", "team": "CHE", "code": 486672}, {"ru": "Алексис Мак Аллистер", "short": "Мак Аллистер", "team": "LIV", "code": 243016}], "klc": [{"ru": "Коул Палмер", "short": "Палмер", "team": "CHE", "code": 244851}, {"ru": "Мартин Эдегор", "short": "Эдегор", "team": "ARS", "code": 184029}, {"ru": "Райан Шерки", "short": "Шерки", "team": "MCI", "code": 466052}], "lucky": [{"ru": "Бруну Фернандеш", "short": "Бруну", "team": "MUN", "code": 141746}, {"ru": "Брайан Мбемо", "short": "Мбемо", "team": "MUN", "code": 446008}, {"ru": "Морган Роджерс", "short": "Роджерс", "team": "CHE", "code": 244850}], "unlucky": [{"ru": "Джордан Пикфорд", "short": "Пикфорд", "team": "EVE", "code": 111234}, {"ru": "Эмилиано Мартинес", "short": "Мартинес", "team": "CHE", "code": 98980}, {"ru": "Дин Хендерсон", "short": "Хендерсон", "team": "CRY", "code": 172649}], "wild": [{"ru": "Виктор Дьёкереш", "short": "Дьёкереш", "team": "ARS", "code": 224117}, {"ru": "Жереми Доку", "short": "Доку", "team": "MCI", "code": 248875}, {"ru": "Уго Экитике", "short": "Экитике", "team": "LIV", "code": 510663}]}, "totalMatches": 152, "finishedGWs": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]};
 </script>
 <script>
 (function(){
@@ -588,17 +588,29 @@ function cards(s){
 }
 const PHOTO=code=>`https://resources.premierleague.com/premierleague25/photos/players/110x140/${code}.png`;
 const imgTag=(code,cls)=>code?`<img src="${PHOTO(+code)}" alt="" loading="lazy" decoding="async"${cls?` class="${cls}"`:''} onload="this.parentNode.classList.add('ok')" onerror="this.remove()">`:'';
-const STAR=id=>((DATA.squads||{})[id]||[])[0]||null;
 /* «Футбольный двойник»: archetype -> [attribute, direction, trait, joke] */
 const ARCH={atk:['АТК',1,'атака','Забивает много, празднует ещё больше.'],frm:['ФРМ',1,'форма','Когда разогнался — не остановить.'],h2h:['H2H',1,'дуэли','Один на один не проигрывает.'],stb:['СТБ',1,'стабильность','Надёжен, как швейцарские часы.'],
   klc:['КЛЧ',1,'хладнокровие в концовках','Самые нервные матчи — его.'],lucky:['УДЧ',1,'везение','Пенальти сами себя не заработают.'],unlucky:['УДЧ',-1,'невезение','Тащит как может, а пропускают всё равно.'],wild:['СТБ',-1,'непредсказуемость','То хет-трик, то тишина.']};
 const twinMemo={};
+/* Every manager gets a different star. fit = trait strength (inverted for «low» archetypes) plus a bonus
+   when it stands out against the manager's own average, −2 per step down an archetype's candidate list.
+   The best total over all managers is found exactly: DP over candidates × bitmask of managers. */
 function twinsOf(s){
   if(twinMemo[s.g])return twinMemo[s.g];
-  const T=DATA.twins||{},keys=Object.keys(ARCH).filter(k=>T[k]),pairs=[];
-  IDS.forEach(id=>keys.forEach(k=>{const [a,dir]=ARCH[k],v=s.cards[id].at[a];pairs.push({id,k,v:dir>0?v:153-v});}));
-  pairs.sort((x,y)=>y.v-x.v);
-  const out={},used=new Set();pairs.forEach(p=>{if(out[p.id]||used.has(p.k))return;out[p.id]=p.k;used.add(p.k);});
+  const T=DATA.twins||{},slots=[];
+  Object.keys(ARCH).forEach(k=>{const L=T[k];(Array.isArray(L)?L:L?[L]:[]).forEach((t,i)=>slots.push({k,t,i}));});
+  const fit=(id,sl)=>{const [a,dir]=ARCH[sl.k],at=s.cards[id].at,vals=Object.values(at),m=sum(vals)/vals.length,
+    v=dir>0?at[a]:153-at[a],base=dir>0?m:153-m;return v+.5*(v-base)-2*sl.i;};
+  const n=IDS.length,M=1<<n,NEG=-Infinity,bits=x=>{let c=0;for(;x;x&=x-1)c++;return c;};
+  const dp=[new Array(M).fill(NEG)],ch=[null];dp[0][0]=0;
+  slots.forEach((sl,j)=>{const prev=dp[j],cur=prev.slice(),who=new Array(M).fill(-1);
+    for(let mask=0;mask<M;mask++){if(prev[mask]===NEG)continue;
+      for(let x=0;x<n;x++){if(mask>>x&1)continue;const nm=mask|1<<x,v=prev[mask]+fit(IDS[x],sl);if(v>cur[nm]){cur[nm]=v;who[nm]=x;}}}
+    dp.push(cur);ch.push(who);});
+  const last=dp[slots.length];let mask=0;
+  for(let mm=0;mm<M;mm++)if(last[mm]>NEG&&(bits(mm)>bits(mask)||bits(mm)===bits(mask)&&last[mm]>last[mask]))mask=mm;
+  const out={};
+  for(let j=slots.length;j>0&&mask;j--){const x=ch[j][mask];if(x>=0&&dp[j][mask]!==dp[j-1][mask]){out[IDS[x]]=slots[j-1];mask^=1<<x;}}
   return twinMemo[s.g]=out;
 }
 const ATTR={'АТК':'атака — средний результат за тур','ФРМ':'форма — очки лиги за последние 5 туров','H2H':'доля побед в матчах','СТБ':'стабильность — чем меньше разброс очков, тем выше','КЛЧ':'клатч — победы минус поражения в матчах с разницей ≤10','УДЧ':'удача — победы сверх ожидаемого по режиму «все против всех»'};
@@ -669,6 +681,7 @@ function phr(x){
   return x.r==='W'?`обыграл ${NA(x.opp)} ${x.my}:${x.th}`:x.r==='L'?`уступил ${ND(x.opp)} ${x.my}:${x.th}`:`сыграл вничью с ${NI(x.opp)} ${x.my}:${x.th}`;
 }
 function story(g){
+  if(BRO())return storyBro(g);
   const s=S(g),P=s.prev,gi=GI(g),L1=s.table[0].id,L2=s.table[1].id,gap=s.table[0].pts-s.table[1].pts;
   const x1=gi.resOf(L1),x2=gi.resOf(L2);
   const gapTxt=gap?`отрыв — ${och(gap)}`:'очков поровну, первое место решают очки FPL';
@@ -717,6 +730,7 @@ function story(g){
 }
 
 function awards(g){
+  if(BRO())return awardsBro(g);
   const s=S(g),gi=GI(g),a=[];
   const sp=gi.spoon,sx=gi.resOf(sp);
   if(gi.spoons.length>1)a.push(['🥄','Деревянная ложка',andList(gi.spoons),`По ${och(gi.s[sp])} — делят последнее место тура. Есть куда расти. ${gi.spoons.length===2?'Обоим':'Всем'}.`,`#players/${sp}`]);
@@ -735,6 +749,7 @@ function awards(g){
 }
 
 function horo(g,id){
+  if(BRO())return horoBro(g,id);
   const s=S(g),gi=GI(g),h=g+1,od=oddsFor(h).find(o=>o.a===id||o.b===id);
   if(!od)return 'Звёзды молчат: следующего тура в календаре нет. Отдыхайте.';
   const opp=od.a===id?od.b:od.a,k=od.a===id?od.oa:od.ob,f=favOf(od),fav=f===id,st=s.streak[id],v=(id+g)%3;
@@ -750,6 +765,108 @@ function horo(g,id){
   return [`Марс в зоне вратаря. Против ${NA(opp)} — только атака.`,`Луна благоволит фаворитам (кф ${fmtK(k)}). Только не проспите вейверы.`,`Звёзды за вас, ${N(opp)} — против. Решат дифференциалы.`][v];
 }
 
+/* =========================================================== «Братва»
+   Same facts as the newspaper, told the way brothers talk in the group chat.
+   Switch in the top bar (localStorage 'voice'); «Братва» is the default. */
+let VOICE=LS.get('voice')==='paper'?'paper':'bro';
+const BRO=()=>VOICE==='bro';
+const pick=(arr,seed)=>arr[Math.abs(seed|0)%arr.length];
+const CROWD={2:'двое',3:'трое',4:'четверо',5:'пятеро',6:'шестеро',7:'семеро'};
+const phrB=x=>x.r==='W'?`вынес ${NA(x.opp)} ${x.my}:${x.th}`:x.r==='L'?`слил ${ND(x.opp)} ${x.my}:${x.th}`:`разошёлся миром с ${NI(x.opp)} ${x.my}:${x.th}`;
+function storyBro(g){
+  const s=S(g),P=s.prev,gi=GI(g),L1=s.table[0].id,L2=s.table[1].id,gap=s.table[0].pts-s.table[1].pts;
+  const x1=gi.resOf(L1),x2=gi.resOf(L2);
+  const phrR=id=>{const x=gi.resOf(id);return x.r==='L'&&gi.robbed.includes(id)?`настрелял ${x.my} и всё равно слил ${ND(x.opp)}`:phrB(x);};
+  const gapB=gap?`отрыв ${och(gap)}`:'по очкам ровно, первое место решает FPL';
+  const rec=P&&gi.s[gi.hero]>P.hi.s;
+  let head,dek;
+  if(!P){head=`${N(L1)} открыл сезон с ноги`;dek=`Первый тур, брат: ${N(L1)} ${phrB(x1)}. Больше всех настрелял ${N(gi.hero)} — ${och(gi.s[gi.hero])}.`;}
+  else if(P.table[0].id!==L1){const old=P.table[0].id;head=pick([`${N(L1)} подвинул ${NA(old)} с трона`,`Смена власти: теперь главный ${N(L1)}`],g);dek=`${N(L1)} ${phrR(L1)}, а ${N(old)} ${phrR(old)}. Новый босс на районе, ${gapB}.`;}
+  else if(rec){head=`${N(gi.hero)} выдал ${och(gi.s[gi.hero])} — рекорд сезона`;dek=`${N(gi.hero)} ${phrR(gi.hero)} и снёс старый рекорд (было ${P.hi.s}). Наверху ${N(L1)}, ${gapB}.`;}
+  else if(x1.opp===L2){
+    if(x1.r==='D'){head='Топ-матч вничью, все при своих';dek=`${N(L1)} и ${N(L2)} разошлись ${x1.my}:${x1.th}. ${cap(gapB)}.`;}
+    else{const w=x1.r==='W'?L1:L2;head=`${N(w)} забрал дерби верхушки`;dek=`${N(w)} ${phrR(w)} в замесе первых двух. ${cap(gapB)}.`;}
+  }
+  else if(x1.r==='L'&&P.streak[L1].r==='W'&&P.streak[L1].k>=4){const k=P.streak[L1].k;head=`${N(x1.opp)} тормознул ${NA(L1)}: ${k} ${pl(k,'победа','победы','побед')} подряд — и стоп`;dek=`Брат, ${x1.th}:${x1.my} — и король на вечер без короны. ${N(L2)} ${phrR(L2)}. ${N(L1)} пока сверху, ${gapB}.`;}
+  else if(x1.r==='L'&&x2.r==='L'){head=`${N(x2.opp)} прикрыл ${NA(L1)}`;dek=`${N(x1.opp)} уронил лидера ${x1.th}:${x1.my}, но ${N(x2.opp)} тут же тормознул ${NA(L2)} ${x2.th}:${x2.my}. Отрыв как был: ${och(gap)}.`;}
+  else if(x1.r!=='W'&&x2.r==='W'){head=gap===0?`${N(L2)} догнал ${NA(L1)} и дышит в затылок`:`${N(L2)} подтягивается: до ${NA(L1)} ${och(gap)}`;dek=`${N(L1)} ${phrR(L1)}, а ${N(L2)} ${phrR(L2)}. Наверху становится жарко.`;}
+  else if(x1.r==='W'&&x2.r!=='W'){head=`${N(L1)} отрывается: +${gap}, догоняйте`;dek=`${N(L1)} ${phrR(L1)}, а ${N(L2)} ${phrR(L2)}. Погоня буксует.`;}
+  else if(x1.r==='W'&&x2.r==='W'){const sk=s.streak[L1].k,hr=gi.hero;head=sk>=4?pick([`${N(L1)} не тормозит: ${sk} ${pl(sk,'победа','победы','побед')} подряд`,`${N(L1)} на серии — ${sk} подряд, кто-нибудь остановит?`,`${sk}-я подряд: ${N(L1)} просто издевается`],sk):(hr!==L1&&hr!==L2&&gi.s[hr]>=60)?`${N(hr)} разнёс тур, но верхушка не дрогнула`:pick([`${N(L1)} и ${N(L2)} не сбавляют`,'Наверху без осечек, брат',`Верхушка отбилась: ${N(L1)} и ${N(L2)} снова с победой`],g);dek=`Оба сверху выиграли: ${N(L1)} ${phrR(L1)}, ${N(L2)} ${phrR(L2)}. ${cap(gapB)}.`;}
+  else{head=`${N(L1)} всё ещё главный`;dek=`${N(L1)} ${phrR(L1)}, ${N(L2)} ${phrR(L2)}. ${cap(gapB)}.`;}
+
+  // разбор
+  const hh=gi.hero,hx=gi.resOf(hh),sp=gi.spoon,sx=gi.resOf(sp);
+  let p1=`Короче, братья, разбор. `+(gi.heroes.length>1?`${andList(gi.heroes)} выдали по ${gi.s[hh]} — делят звание лучших в туре.`
+    :`${N(hh)} выдал ${gi.s[hh]} — лучший в туре — и `+(hx.r==='W'?`вынес ${NA(hx.opp)} ${hx.my}:${hx.th}.`:hx.r==='L'?`всё равно слил ${ND(hx.opp)} ${hx.my}:${hx.th}. Бывает и такое.`:`разошёлся миром с ${NI(hx.opp)}.`));
+  if(gi.robbed.length&&!gi.heroes.includes(gi.robbed[0])){const r=gi.robbed[0];p1+=` ${N(r)}, бро, у тебя ${ordM(gi.order.indexOf(r)+1)} результат тура, и ты в минусе. Это не футбол, это рулетка.`;}
+  p1+=gi.spoons.length>1?` Меньше всех — ${andList(gi.spoons)}, по ${gi.s[sp]}. Ребят, ну вы чего.`
+    :` ${N(sp)} вообще ${gi.s[sp]} — меньше всех`+(sx.r==='W'?`, и всё равно вынес ${NA(sx.opp)}. Везёт же некоторым.`:sx.r==='L'?`, ещё и ${ND(sx.opp)} отдал.`:`, но как-то наскрёб ничью с ${NI(sx.opp)}.`)+(sp===gi.leaderBefore?' Видно, корону отполировал и прилёг.':'');
+  const ups=s.table.filter(r=>r.move>0).sort((a,b)=>b.move-a.move),downs=s.table.filter(r=>r.move<0).sort((a,b)=>a.move-b.move);
+  let p2=P?(ups.length?`По таблице: ${N(ups[0].id)} залетел на ${ord(ups[0].rank)}`+(downs.length?`, ${N(downs[0].id)} съехал на ${ord(downs[0].rank)}.`:'.'):'По таблице без движухи.'):'';
+  p2+=` ${N(L1)} всё ещё наверху, ${gapB}${P&&x1.r==='L'?', но уже без понтов':''}.`;
+  const hotS=IDS.filter(id=>s.streak[id].k>=3).sort((a,b)=>s.streak[b].k-s.streak[a].k)[0];
+  if(hotS){const st=s.streak[hotS];p2+=st.r==='W'?` ${N(hotS)} на серии — ${st.k} ${pl(st.k,'победа','победы','побед')} подряд, не сглазьте.`:st.r==='L'?` ${N(hotS)} — ${st.k} ${pl(st.k,'поражение','поражения','поражений')} подряд. Брат, держись.`:` ${N(hotS)} — ${st.k} ${pl(st.k,'ничья','ничьи','ничьих')} подряд, мастер компромиссов.`;}
+  const sqg=s.sq.games.find(G=>G.rounds.some(r=>r.gw===g)),sqr=sqg&&sqg.rounds.find(r=>r.gw===g),sqn=sqg?s.sq.games.indexOf(sqg)+1:0;
+  if(sqr){p2+=sqr.champ?` «Кальмар» №${sqn} закрыт: ${fmtT(sqg.pot)} забирает ${N(sqr.champ)}, красавчик.`
+    :!sqr.out.length?` В «Кальмаре» №${sqn} все проскочили — в игре по-прежнему ${sqr.safe.length}.`
+    :sqr.out.length===1?` В «Кальмаре» №${sqn} на выход ${N(sqr.out[0])} — ${pl(sqr.safe.length,'остался','осталось','осталось')} ${sqr.safe.length}.`
+    :` В «Кальмаре» №${sqn} на выход сразу ${CROWD[sqr.out.length]||sqr.out.length}: ${andList(sqr.out)}.`;}
+  const gl=gi.ms.filter(m=>winnerOf(m)!==null).length;
+  p2+=gl?` В кассу ещё ${fmtT(gl*500)}, там уже ${fmtT(s.kTotal)} — ${pick(['копим на той','скоро хватит на той','той не за горами'],g)}.`:` Одни ничьи — касса голодает, всё те же ${fmtT(s.kTotal)}.`;
+
+  // слово старшего
+  const avgs=s.gws.map(x=>sum(IDS.map(id=>score[x][id]))/IDS.length),season=sum(avgs)/avgs.length,v=g%3;let quote;
+  if(s.gws.length>=3&&gi.avg<=Math.min(...avgs))quote=`Средний по туру — ${dec(gi.avg)}, худший в сезоне. Братья, замены сами себя не сделают.`;
+  else if(s.gws.length>=3&&gi.avg>=Math.max(...avgs))quote=`Средний по туру — ${dec(gi.avg)}, лучший в сезоне. Вот это я понимаю — проснулись.`;
+  else if(REDRAFT.includes(g))quote=gi.avg<season?`Средний по туру — ${dec(gi.avg)}. Передрафт сделали, а играем как раньше. Состав поменяли, голову забыли.`:`Средний по туру — ${dec(gi.avg)}. Передрафт кому-то явно зашёл.`;
+  else if(gi.avg<season)quote=pick([`Средний — ${dec(gi.avg)} при сезонных ${dec(season)}. Футбол был, очки не завезли.`,`${dec(gi.avg)} в среднем. Защитники довольны, нападающие пусть объяснятся в чате.`,`Средний — ${dec(gi.avg)}. Кто-то опять оставил на банке не тех. Не будем показывать пальцем.`],v);
+  else quote=pick([`Средний — ${dec(gi.avg)} при сезонных ${dec(season)}. Вот это движ, уважаю.`,`${dec(gi.avg)} в среднем — такой тур не стыдно маме показать.`,`Средний — ${dec(gi.avg)}. Пики отработали, можно и на шашлык.`],v);
+  return {head,dek,report:[p1,p2.trim()],quote};
+}
+function awardsBro(g){
+  const s=S(g),gi=GI(g),a=[];
+  const sp=gi.spoon,sx=gi.resOf(sp);
+  if(gi.spoons.length>1)a.push(['🥄','Деревянная ложка',andList(gi.spoons),`По ${och(gi.s[sp])} — делят дно тура. Братья по несчастью.`,`#players/${sp}`]);
+  else a.push(['🥄','Деревянная ложка',N(sp),`${och(gi.s[sp])}, последний в туре`+(sp===gi.leaderBefore?(s.table[0].id===sp?' и первый в таблице. Брат, ты лидер или турист?':', и корона улетела. Ну ты чего, брат.'):sx.r==='W'?'. И всё равно победа — как так, брат?':'. Ну хотя бы не скучно.'),`#players/${sp}`]);
+  if(gi.robbed.length){const r=gi.robbed[0],x=gi.resOf(r),beats=IDS.filter(j=>j!==r&&gi.s[r]>gi.s[j]).length;
+    a.push(['🔫','Обнесли',N(r),`${och(gi.s[r])}, разнёс бы ${beats} из ${IDS.length-1}, но выпал ${N(x.opp)}. Это не поражение, это разбой средь бела дня.`,`#h2h/${r}/${x.opp}`]);}
+  else if(!winnerOf(gi.blow))a.push(['🤝','Все братья','Все','Ни одной победы, все матчи вничью. Касса в шоке, братья обнялись.','#table']);
+  else{const m=gi.blow,w=winnerOf(m),l=w===m.e1?m.e2:m.e1;a.push(['💥','Разнос тура',N(w),`Разнёс ${NA(l)} ${score[g][w]}:${score[g][l]}, разница ${och(gi.margin(m))}. ${N(l)}, брат, мы всё видели.`,`#h2h/${w}/${l}`]);}
+  if(gi.stole.length){const w=gi.stole[0],x=gi.resOf(w);a.push(['🍀','Украл победу',N(w),`${gi.s[w]} при среднем ${dec(gi.avg)} — и всё равно тащит. ${N(x.opp)} уже строчит в VAR, ответ придёт к следующему сезону.`,`#h2h/${w}/${x.opp}`]);}
+  else{const m=gi.thr;a.push(['🎢','На тоненького',`${N(m.e1)} и ${N(m.e2)}`,`${m.p1}:${m.p2}, разница ${och(gi.margin(m))}. Кто досмотрел до конца — тот поседел.`,`#h2h/${m.e1}/${m.e2}`]);}
+  const diff={};IDS.forEach(id=>diff[id]=s.rank[id]-s.apRank[id]);
+  const rb=maxBy(diff),bl=minBy(diff);
+  if(diff[rb]<=0)a.push(['🌌','Параллельная вселенная','Всё честно','Таблица один в один с «все против всех». Календарь пока никого не кинул.','#stats']);
+  else a.push(['🌌','Параллельная вселенная',diff[bl]<0?`${N(rb)} и ${N(bl)}`:N(rb),`Если бы играли все со всеми, ${N(rb)} был бы ${ordM2(s.apRank[rb])}, а не ${ordM2(s.rank[rb])}.`+(diff[bl]<0?` А ${N(bl)} — ${ordM2(s.apRank[bl])} вместо ${ordGen(s.rank[bl])}. Календарь одних любит, других — не очень.`:' Календарь его прям не любит.'),'#stats']);
+  return a;
+}
+function horoBro(g,id){
+  const s=S(g),gi=GI(g),h=g+1,od=oddsFor(h).find(o=>o.a===id||o.b===id);
+  if(!od)return 'Звёзды молчат, брат: дальше туров нет. Отдыхай.';
+  const opp=od.a===id?od.b:od.a,k=od.a===id?od.oa:od.ob,f=favOf(od),fav=f===id,st=s.streak[id],v=(id+g)%3;
+  if(gi.spoons.includes(id))return pick([`После ${och(gi.s[id])} звёзды советуют в зеркало до дедлайна не смотреть. ${N(opp)} уже руки потирает.`,`Сатурн в зоне скамейки, брат. Против ${NA(opp)} — только основа, никаких экспериментов.`,'Худший тур позади. Звёзды говорят, хуже не будет. Звёзды, правда, и не такое говорили.'],v);
+  if(gi.heroes.includes(id))return `${gi.s[id]} повторить — та ещё задача, но ${ND(opp)} об этом знать не обязательно. Кф ${fmtK(k)} — ${f===null?'50 на 50':fav?'букмекер за тебя':'букмекер в тебя не верит, докажи'}.`;
+  if(gi.robbed.includes(id))return `Вселенная должна тебе одну победу, брат. Счёт выставлен ${ND(opp)} (кф ${fmtK(k)}).`;
+  if(gi.stole.includes(id))return 'Удача — твой лучший трансфер. Смотри не отдай её на вейверах.';
+  if(st.r==='L'&&st.k>=2)return `Чёрная полоса вот-вот закончится. Наверное. ${N(opp)} с этим не согласен.`;
+  if(st.r==='W'&&st.k>=3)return `${st.k} ${pl(st.k,'победа','победы','побед')} подряд — Юпитер в зените. Только не сглазь матч с ${NI(opp)}.`;
+  if(s.sq.alive.includes(id)){const j=s.sq.alive.indexOf(id)%3;return pick([`Ты ещё в «Кальмаре». Набери выше среднего — и ${fmtT(s.sq.cur.pot)} всё ближе.`,`Луна в зоне Squid Game: из ${s.sq.alive.length} выживших банк заберёт один. Почему не ты, брат?`,`Звёзды видят розовых охранников за спиной. Держись выше среднего — и ${fmtT(s.sq.cur.pot)} твои.`],j);}
+  if(f===null)return `50 на 50 (кф ${fmtK(k)}). Звёзды советуют до финального свистка в чате не выступать.`;
+  if(!fav)return `Звёзды записали тебя в андердоги (кф ${fmtK(k)}). Пусть недооценивают, брат.`;
+  return pick([`Марс в зоне вратаря. Против ${NA(opp)} — только атака, брат.`,`Луна за фаворитов (кф ${fmtK(k)}). Главное — вейверы не проспи.`,`Звёзды за тебя, ${N(opp)} — против. Решат дифференциалы.`],v);
+}
+function tagBro(gi,m){
+  const w=winnerOf(m),l=w===m.e1?m.e2:w===m.e2?m.e1:null;
+  if(!w)return ['МИРОМ','cool','поделили по-братски'];
+  if(l===gi.leaderBefore)return ['КОРОЛЯ УРОНИЛИ','hot',`${N(l)} был первым перед туром`];
+  if(gi.robbed.includes(l))return ['ОБНЕСЛИ','hot',`${och(gi.s[l])} — ${ordM(gi.order.indexOf(l)+1)} результат тура`];
+  if(gi.stole.includes(w))return ['ВЫИГРАЛ НА ЧИЛЛЕ','cool',`среднее тура — ${dec(gi.avg)}`];
+  if(gi.margin(m)<=3)return ['НА ТОНЕНЬКОГО','cool',`разница ${och(gi.margin(m))}`];
+  if(m===gi.blow)return ['РАЗНОС','hot',`разница ${och(gi.margin(m))}`];
+  return ['','',''];
+}
+function setVoice(v){VOICE=v==='bro'?'bro':'paper';LS.set('voice',VOICE);render();toast(BRO()?'Режим «Братва» включён, брат':'Снова газета — всё чинно');}
+
 /* =========================================================== UI pieces */
 const SIGNS='♈♉♊♋♌♍♎♏';
 const formChips=(f,n)=>{const x=f.slice(-n);return `<span class="frm" aria-label="Последние ${x.length}: ${x.map(r=>RES_FULL[r]).join(', ')}">${x.map(r=>`<i class="f${r}" aria-hidden="true">${RES_RU[r]}</i>`).join('')}</span>`;};
@@ -759,14 +876,15 @@ const secH=(t,more,href,tag)=>`<div class="sec-h"><${tag||'h2'}>${t}</${tag||'h2
 function card(s,id,o){
   o=o||{};const c=s.cards[id],rk=s.rank[id],tier=o.inform?'if':rk<=3?'gold':rk<=6?'silver':'bronze';
   const at=Object.keys(c.at).map(k=>`<div class="ca"><b>${c.at[k]}</b><span>${k}</span></div>`).join('');
-  const tag=o.static?'div':'a',href=o.static?'':` href="#players/${id}"`,st=STAR(id);
+  const tag=o.static?'div':'a',href=o.static?'':` href="#players/${id}"`,tw=(twinsOf(s)[id]||{}).t;
   return `<${tag} class="fc fc-${tier}${o.big?' fc-big':''}"${href} aria-label="Карточка: ${esc(N(id))}, рейтинг ${c.ovr}, ${rk}-е место">
     ${o.inform?`<div class="fc-cap">Игрок тура · ${och(o.score)}</div>`:''}
-    <div class="fc-top"><div class="fc-ovr">${c.ovr}<small>рейтинг</small></div><div class="fc-ph" style="--c:${COL[id]}">${st?imgTag(st.code):''}<span class="fc-ini">${esc(INIT(id))}</span></div></div>
-    <div class="fc-nm">${esc(N(id))}</div><div class="fc-tm">${esc(TEAM(id))} · ${rk}-е место</div>${st?`<div class="fc-star" title="Звезда состава">⭐ ${esc(st.name)} · ${st.pts}</div>`:''}
+    <div class="fc-top"><div class="fc-ovr">${c.ovr}<small>рейтинг</small></div><div class="fc-ph" style="--c:${COL[id]}">${tw?imgTag(tw.code):''}<span class="fc-ini">${esc(INIT(id))}</span></div></div>
+    <div class="fc-nm">${esc(N(id))}</div><div class="fc-tm">${esc(TEAM(id))} · ${rk}-е место</div>${tw?`<div class="fc-star" title="Футбольный двойник: ${esc(tw.ru)}">двойник · ${esc(tw.short||tw.ru)}</div>`:''}
     <div class="fc-at">${at}</div></${tag}>`;
 }
 function tagFor(gi,m){
+  if(BRO())return tagBro(gi,m);
   const w=winnerOf(m),l=w===m.e1?m.e2:w===m.e2?m.e1:null;
   if(!w)return ['НИЧЬЯ','cool','очки пополам'];
   if(l===gi.leaderBefore)return ['ЛИДЕР ПОВЕРЖЕН','hot',`${N(l)} был первым перед туром`];
@@ -841,7 +959,7 @@ function kassaBrief(s,g){
   const top=IDS.slice().sort((a,b)=>s.kassa[b]-s.kassa[a]).slice(0,3),mx=Math.max(1,s.kassa[top[0]]);
   const gl=GI(g).ms.filter(m=>winnerOf(m)!==null).length;
   return `<div class="k-total">🐷 ${fmtT(s.kTotal)}</div>
-  <p class="brief-txt" style="margin:6px 0 4px">+${fmtT(gl*500)} за тур ${g}. Почётный спонсор лиги — <b>${esc(N(top[0]))}</b> 🫡</p>
+  <p class="brief-txt" style="margin:6px 0 4px">+${fmtT(gl*500)} за тур ${g}. Почётный спонсор лиги — <b>${esc(N(top[0]))}</b> 🫡${BRO()?` Занёс ${fmtT(s.kassa[top[0]])} и даже чек не попросил.`:''}</p>
   ${top.map(id=>`<div class="kb"><span>${esc(N(id))}</span><i style="width:${s.kassa[id]/mx*100}%"></i><b>${fmtT(s.kassa[id])}</b></div>`).join('')}`;
 }
 
@@ -886,10 +1004,10 @@ function pageHome(g){
     <div>
       <a class="hero-m" href="#players/${gi.hero}"><span>⭐ Игрок тура</span>${esc(N(gi.hero))} · ${och(gi.s[gi.hero])} →</a>
       <details class="report" id="report" open>
-        <summary>Читать репортаж</summary>
-        <div class="by">Спецкор «Бумеранга» · с места событий</div>
+        <summary>${BRO()?'Читать разбор':'Читать репортаж'}</summary>
+        <div class="by">${BRO()?'Разбор от братвы · прямо из чата':'Спецкор «Бумеранга» · с места событий'}</div>
         <div class="body"><p>${esc(st.report[0])}</p><p>${esc(st.report[1])}</p>
-          <blockquote class="pull">«${esc(st.quote)}»<small>— КОЛОНКА РЕДАКТОРА</small></blockquote></div>
+          <blockquote class="pull">«${esc(st.quote)}»<small>${BRO()?'— СЛОВО СТАРШЕГО':'— КОЛОНКА РЕДАКТОРА'}</small></blockquote></div>
       </details>
     </div>
     <aside class="hero">${card(s,gi.hero,{inform:true,big:true,score:gi.s[gi.hero]})}
@@ -916,7 +1034,7 @@ function pageHome(g){
           return `<tr><td>${esc(N(o.a))} — ${esc(N(o.b))}${P&&o.m===P.o.m?'<span class="motr">МАТЧ ТУРА</span>':''}${o.played?`<span class="res">итог ${o.m.p1}:${o.m.p2}${w===null?' — ничья':favOf(o)===null?' — равный матч':(w===favOf(o)?' — фаворит не подвёл':' — сенсация!')}</span>`:''}</td>
           <td class="k${o.oa<o.ob?' fav':''}">${fmtK(o.oa)}</td><td class="k${o.ob<o.oa?' fav':''}">${fmtK(o.ob)}</td></tr>`;}).join('')}
         </tbody></table>
-        ${P?`<p class="paul">🐙 Осьминог Пауль ставит на <b>${esc(NA(P.pick))}</b> в матче тура.${P.o.played?(winnerOf(P.o.m)===null?' <b>Вышла ничья — ставка не сыграла.</b>':winnerOf(P.o.m)===P.pick?' <b>И угадал.</b>':' <b>И промахнулся.</b>'):' '+(gi.spoons.includes(P.pick)?`Пауль, правда, видел ${och(gi.s[P.pick])} ${NA(P.pick)} в прошлом туре.`:'Пауль редко ошибается. Иногда.')}
+        ${P?`<p class="paul">🐙 Осьминог Пауль ставит на <b>${esc(NA(P.pick))}</b> в матче тура.${P.o.played?(winnerOf(P.o.m)===null?(BRO()?' <b>Вышла ничья — Пауль мимо.</b>':' <b>Вышла ничья — ставка не сыграла.</b>'):winnerOf(P.o.m)===P.pick?(BRO()?' <b>И угадал, красавчик.</b>':' <b>И угадал.</b>'):(BRO()?' <b>И мимо, брат.</b>':' <b>И промахнулся.</b>')):' '+(gi.spoons.includes(P.pick)?(BRO()?`Пауль, брат, ты его ${och(gi.s[P.pick])} вообще видел?`:`Пауль, правда, видел ${och(gi.s[P.pick])} ${NA(P.pick)} в прошлом туре.`):(BRO()?'Пауль шарит. Обычно.':'Пауль редко ошибается. Иногда.'))}
           ${pr.n?`<span class="rec">Пауль в сезоне: ${pr.hit} из ${pr.n} · фавориты БумерангБета: ${pr.favHit} из ${pr.favN} · ничьи не в счёт</span>`:''}</p>`:''}
       </div>
       <div class="horo-box"><h3>Гороскоп на тур ${h}</h3>
@@ -974,7 +1092,7 @@ function bumpSvg(){
 
 function pagePlayers(id){
   const s=S(LATEST);
-  if(!id||!E[id])return `<section class="issue"><div class="rubric">Картотека редакции</div><h1>Все ${IDS.length}</h1><p class="dek">Рейтинг считается относительно соперников по лиге: по каждому из шести показателей лучший получает 95, худший — 58. На карточке — звезда драфт-состава: игрок с наибольшим числом очков FPL в сезоне. Нажмите на карточку — откроется досье с футбольным двойником.</p></section>
+  if(!id||!E[id])return `<section class="issue"><div class="rubric">Картотека редакции</div><h1>Все ${IDS.length}</h1><p class="dek">Рейтинг считается относительно соперников по лиге: по каждому из шести показателей лучший получает 95, худший — 58. На карточке — футбольный двойник: звезда АПЛ, на которую менеджер больше всего похож по своей сильной (или слабой) стороне; у каждого свой. Нажмите на карточку — откроется досье.</p></section>
   <section class="sec"><div class="album">${s.table.map(r=>card(s,r.id)).join('')}</div>
   <div class="legend">${Object.keys(ATTR).map(k=>`<div><span><b>${k}</b></span><span>${ATTR[k]}</span></div>`).join('')}</div></section>
   <section class="sec">${secH('Очная ставка')}<p class="brief-txt">Сравните любых двух: личные встречи, атрибуты и вердикт редакции.</p><p style="margin-top:12px"><a class="pill-btn" href="#h2h/${me||s.table[0].id}/${s.table.find(r=>r.id!==(me||s.table[0].id)).id}">Открыть очную ставку →</a></p></section>`;
@@ -991,7 +1109,7 @@ function pagePlayers(id){
     <div>${card(s,id,{big:true,static:true})}</div>
     <div><div class="rubric">Досье</div><h1>${esc(N(id))}</h1><div class="team">${esc(TEAM(id))} · ${esc(E[id].manager)}</div>
       ${b.length?`<div class="blist">${b.map(x=>`<span>${x[0]} ${esc(x[1])}</span>`).join('')}</div>`:''}
-      ${twinHtml(s,id)}${starsHtml(id)}
+      ${twinHtml(s,id)}
       <div class="dossier">${ds.map(([k,v,sub])=>`<div class="ds"><div class="k">${k}</div><div class="v">${v}</div><div class="s">${sub}</div></div>`).join('')}</div>
       ${od?`<p class="brief-txt" style="margin-top:14px">Следующий матч (тур ${LATEST+1}): против <b><a href="#players/${od.a===id?od.b:od.a}">${esc(NA(od.a===id?od.b:od.a))}</a></b>, кф ${fmtK(od.a===id?od.oa:od.ob)}. 🔮 ${esc(horo(LATEST,id))}</p>`:''}
       <p style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap"><button class="pill-btn" data-share="#players/${id}" data-text="${esc('Досье: '+N(id)+' — «Мужыцкий бумеранг»')}">Поделиться ↗</button>${me!==id?`<button class="pill-btn" data-setme="${id}">Это я</button>`:''}</p>
@@ -1002,13 +1120,9 @@ function pagePlayers(id){
 }
 
 function twinHtml(s,id){
-  const k=twinsOf(s)[id],t=k&&(DATA.twins||{})[k];if(!t)return '';
+  const sl=twinsOf(s)[id];if(!sl)return '';const {k,t}=sl;
   const [a,dir,trait,joke]=ARCH[k];
   return `<div class="twin"><div class="ph">${imgTag(t.code)}</div><div class="k">Футбольный двойник</div><h3>${esc(t.ru)}</h3><p>Главное сходство — ${trait}: ${a} ${s.cards[id].at[a]}. ${joke}</p></div>`;
-}
-function starsHtml(id){
-  const sq=(DATA.squads||{})[id];if(!sq||!sq.length)return '';
-  return `<div class="stars" aria-label="Звёзды состава">${sq.map((p,i)=>`<div>${imgTag(p.code)}<span><b>${i?'':'⭐ '}${esc(p.name)}</b><small>${esc(p.team)} · ${och(p.pts)} в сезоне</small></span></div>`).join('')}</div>`;
 }
 function pageH2H(a,b){
   const s=S(LATEST);
@@ -1169,6 +1283,7 @@ function render(){
   $('#edition').textContent=`Ежетурное издание драфт-лиги · выпуск №${g}`;
   $('#cd-top').innerHTML=cdHtml();
   $('#me-sel').innerHTML=`<option value="">— не выбрано —</option>`+IDS.map(id=>`<option value="${id}"${id===me?' selected':''}>${esc(N(id))}</option>`).join('');
+  document.querySelectorAll('[data-voice]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.voice===VOICE)));
   const M=$('#main');M.innerHTML=html;M.className=navKey===''?'home':'';
   $('#foot').innerHTML=`Снимок данных: ${esc(DATA.snapshot||'')} · газета обновляется сама каждый час. Фото игроков — Premier League. Редакция за очки ответственности не несёт.`;
   const rep=$('#report');if(rep&&MQ.matches)rep.removeAttribute('open');
@@ -1193,7 +1308,8 @@ function share(hash,text){
 }
 function setMe(v){me=E[+v]?+v:null;LS.set('me',me);render();if(me)toast('Готово: газета знает, кто вы');}
 document.addEventListener('click',e=>{
-  const t=e.target.closest('[data-share],[data-horo],[data-bump],[data-tick],[data-setme],[data-skip],[data-pickme]');if(!t)return;
+  const t=e.target.closest('[data-share],[data-horo],[data-bump],[data-tick],[data-setme],[data-skip],[data-pickme],[data-voice]');if(!t)return;
+  if(t.dataset.voice){if(t.dataset.voice!==VOICE)setVoice(t.dataset.voice);return;}
   if(t.dataset.skip!==undefined){e.preventDefault();$('#main').focus();}
   else if(t.dataset.pickme!==undefined){const sel=$('#me-sel');sel.scrollIntoView({block:'center'});sel.focus();if(sel.showPicker)try{sel.showPicker();}catch(x){}}
   else if(t.dataset.share!==undefined){share(t.dataset.share,t.dataset.text||'');}

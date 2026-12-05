@@ -2,7 +2,8 @@
 """Refresh the DATA block inside the dashboard HTML files from the live FPL Draft API.
 
 Usage:
-    python refresh.py
+    python refresh.py            # writes only when results/fixtures changed
+    python refresh.py --force    # rewrite DATA anyway (e.g. after editing TWINS)
 
 Fetches the league details, rebuilds the embedded `const DATA = {...}` block
 and writes it back into every dashboard file listed in HTML_FILES (UTF-8, so
@@ -15,6 +16,8 @@ import json
 import datetime
 import os
 import re
+import sys
+import unicodedata
 import urllib.request
 
 LEAGUE_ID = 21542
@@ -37,74 +40,70 @@ def next_round(game, boot):
     return {"gw": nxt, "deadline": ev["deadline_time"] if ev else None}
 
 
-def player(e, teams):
-    """Compact real-footballer record; `code` builds the Premier League photo URL."""
-    return {
-        "name": e["web_name"],
-        "team": teams.get(e["team"], ""),
-        "pos": e["element_type"],
-        "pts": e["total_points"],
-        "code": e["code"],
-    }
-
-
-def squads(entries, game, boot):
-    """Top-3 players (by season FPL points) of every manager's current draft squad."""
-    gw = game.get("current_event")
-    if not gw:
-        return {}
-    el = {e["id"]: e for e in boot["elements"]}
-    teams = {t["id"]: t["short_name"] for t in boot["teams"]}
-    out = {}
-    for le in entries:
-        try:
-            picks = fetch(f"{BASE}/entry/{le['entry_id']}/event/{gw}")["picks"]
-        except Exception as exc:
-            print(f"warning: squad of {le['id']} unavailable: {exc}")
-            continue
-        squad = sorted((el[p["element"]] for p in picks if p["element"] in el),
-                       key=lambda e: -e["total_points"])
-        out[str(le["id"])] = [player(e, teams) for e in squad[:3]]
-    return out
-
-
-# «Футбольный двойник»: archetype -> candidates (first name, surname, name in Russian).
-# The first candidate who is in the Premier League this season wins.
+# «Футбольный двойник»: archetype -> candidates (first name, surname, full and short name
+# in Russian), most iconic first. The page assigns every manager a different player,
+# so several managers can share an archetype. Players not in the PL this season are skipped.
 TWINS = {
-    "atk": [("Erling", "Haaland", "Эрлинг Холанд"), ("Alexander", "Isak", "Александер Исак")],
-    "frm": [("Mohamed", "Salah", "Мохаммед Салах"), ("Florian", "Wirtz", "Флориан Вирц"), ("Bukayo", "Saka", "Букайо Сака")],
-    "h2h": [("Virgil", "van Dijk", "Вирджил ван Дейк"), ("William", "Saliba", "Вильям Салиба")],
-    "stb": [("Declan", "Rice", "Деклан Райс")],
-    "klc": [("Cole", "Palmer", "Коул Палмер")],
-    "lucky": [("Bruno", "Fernandes", "Бруну Фернандеш")],
-    "unlucky": [("Jordan", "Pickford", "Джордан Пикфорд")],
-    "wild": [("Alexander", "Isak", "Александер Исак"), ("Viktor", "Gyökeres", "Виктор Дьёкереш")],
+    "atk": [("Erling", "Haaland", "Эрлинг Холанд", "Холанд"),
+            ("Alexander", "Isak", "Александер Исак", "Исак"),
+            ("João Pedro", "Junqueira", "Жоао Педро", "Жоао Педро")],
+    "frm": [("Florian", "Wirtz", "Флориан Вирц", "Вирц"),
+            ("Bukayo", "Saka", "Букайо Сака", "Сака"),
+            ("Antoine", "Semenyo", "Антуан Семеньо", "Семеньо")],
+    "h2h": [("Virgil", "van Dijk", "Вирджил ван Дейк", "ван Дейк"),
+            ("Gabriel", "Magalhães", "Габриэл Магальяйнс", "Габриэл"),
+            ("William", "Saliba", "Вильям Салиба", "Салиба")],
+    "stb": [("Declan", "Rice", "Деклан Райс", "Райс"),
+            ("Moisés", "Caicedo", "Мойсес Кайседо", "Кайседо"),
+            ("Alexis", "Mac Allister", "Алексис Мак Аллистер", "Мак Аллистер")],
+    "klc": [("Cole", "Palmer", "Коул Палмер", "Палмер"),
+            ("Martin", "Ødegaard", "Мартин Эдегор", "Эдегор"),
+            ("Rayan", "Cherki", "Райан Шерки", "Шерки")],
+    "lucky": [("Bruno", "Fernandes", "Бруну Фернандеш", "Бруну"),
+              ("Bryan", "Mbeumo", "Брайан Мбемо", "Мбемо"),
+              ("Morgan", "Rogers", "Морган Роджерс", "Роджерс")],
+    "unlucky": [("Jordan", "Pickford", "Джордан Пикфорд", "Пикфорд"),
+                ("Emiliano", "Martínez", "Эмилиано Мартинес", "Мартинес"),
+                ("Dean", "Henderson", "Дин Хендерсон", "Хендерсон")],
+    "wild": [("Viktor", "Gyökeres", "Виктор Дьёкереш", "Дьёкереш"),
+             ("Jérémy", "Doku", "Жереми Доку", "Доку"),
+             ("Hugo", "Ekitiké", "Уго Экитике", "Экитике")],
 }
+
+
+def _norm(s):
+    """Lower-case, accents stripped: 'Ødegaard' == 'odegaard', 'Ekitiké' == 'ekitike'."""
+    s = unicodedata.normalize("NFKD", s.lower().replace("ø", "o"))
+    return "".join(c for c in s if not unicodedata.combining(c))
 
 
 def twins(boot):
     teams = {t["id"]: t["short_name"] for t in boot["teams"]}
-    out = {}
+    out, used = {}, set()
     for key, cands in TWINS.items():
-        for first, last, ru in cands:
+        found = []
+        for first, last, ru, short in cands:
             e = next((e for e in boot["elements"]
-                      if first.lower() in e["first_name"].lower()
-                      and last.lower() in e["second_name"].lower()), None)
+                      if _norm(first) in _norm(e["first_name"])
+                      and _norm(last) in _norm(e["second_name"])
+                      and e["code"] not in used), None)
             if e:
-                out[key] = {"ru": ru, "team": teams.get(e["team"], ""), "code": e["code"]}
-                break
+                used.add(e["code"])
+                found.append({"ru": ru, "short": short, "team": teams.get(e["team"], ""), "code": e["code"]})
+        if found:
+            out[key] = found
     return out
 
 
-def players_block(entries):
-    """Squads, lookalikes and the next deadline; the dashboard works without any of them."""
+def players_block():
+    """Lookalikes and the next deadline; the dashboard works without either."""
     try:
         game = fetch(f"{BASE}/game")
         boot = fetch(f"{BASE}/bootstrap-static")
     except Exception as exc:
         print(f"warning: game/bootstrap unavailable: {exc}")
-        return None, {}, {}
-    return next_round(game, boot), squads(entries, game, boot), twins(boot)
+        return None, {}
+    return next_round(game, boot), twins(boot)
 
 
 def build_data():
@@ -112,7 +111,7 @@ def build_data():
     entries = list(d["league_entries"])
     fin = [m for m in d["matches"] if m.get("finished")]
     todo = [m for m in d["matches"] if not m.get("finished")]
-    nxt, sq, tw = players_block(entries)
+    nxt, tw = players_block()
     return {
         "league": {
             "id": d["league"]["id"],
@@ -146,7 +145,6 @@ def build_data():
             for m in sorted(todo, key=lambda z: z["event"])
         ],
         "next": nxt,
-        "squads": sq,
         "twins": tw,
         "totalMatches": len(d["matches"]),
         "finishedGWs": sorted({m["event"] for m in fin}),
@@ -157,7 +155,7 @@ DATA_RE = re.compile(r"const DATA = (.*?);\s*</script>", re.S)
 
 
 def same_data(html, out):
-    """True if the file already holds the same results (ignoring snapshot time and squads)."""
+    """True if the file already holds the same results (ignoring snapshot time and lookalikes)."""
     m = DATA_RE.search(html)
     if not m:
         return False
@@ -165,8 +163,7 @@ def same_data(html, out):
         old = json.loads(m.group(1))
     except ValueError:
         return False
-    # squads/twins carry live season points that tick every hour on matchdays;
-    # they are refreshed together with the next real change (new results, deadline).
+    # lookalikes alone never justify a commit; they ride along with the next real change.
     strip = lambda x: {k: v for k, v in x.items() if k not in ("snapshot", "squads", "twins")}
     return strip(old) == strip(out)
 
@@ -180,7 +177,7 @@ def main():
             continue
         with open(path, encoding="utf-8") as f:
             html = f.read()
-        if same_data(html, out):
+        if same_data(html, out) and "--force" not in sys.argv:
             print(f"{path}: no changes")
             continue
         html = re.sub(
