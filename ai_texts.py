@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Write the round texts of «Утренняя газета» with a neural network (GitHub Models).
+"""Write the round texts of «Утренняя газета» with a neural network (Google Gemini, free tier).
 
 Runs in GitHub Actions right after refresh.py. For every finished round that has no texts yet:
   1. renders gazeta/index.html#facts/<gw> in headless Chrome: the page itself computes the facts
@@ -9,7 +9,9 @@ Runs in GitHub Actions right after refresh.py. For every finished round that has
   4. saves good texts to texts.json and embeds them as DATA.texts.
 A round whose answer fails the checks is skipped: the page simply keeps its template texts.
 
-Auth: GITHUB_TOKEN (Actions with `permissions: models: read`), else `gh auth token` locally.
+Auth: GEMINI_API_KEY (repository secret in Actions / env var locally), from https://aistudio.google.com.
+No key → the step does nothing and the page keeps its template texts.
+(GitHub Models was the first choice, but GitHub retired it on 30 Jul 2026.)
 
 Usage:
     python ai_texts.py              # newest rounds without texts, at most 2 per run
@@ -31,8 +33,9 @@ import urllib.request
 import refresh
 
 PAGE = "gazeta/index.html"
-ENDPOINT = "https://models.github.ai/inference/chat/completions"
-MODEL = os.environ.get("AI_MODEL", "openai/gpt-4.1-mini")
+# Gemini's OpenAI-compatible endpoint; flash-lite is free for both input and output.
+ENDPOINT = "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions"
+MODEL = os.environ.get("AI_MODEL", "gemini-3.5-flash-lite")
 # Adik's rules: «брат»/«бро» are fine, «братья»/«братва» are not; no profanity anywhere.
 BANNED = re.compile(r"братья|братв|бля|хуй|хуё|пизд|еба[тнл]|ёба|сука|мудак|долбо", re.I)
 
@@ -90,10 +93,10 @@ def facts(gw):
 
 
 def token():
-    t = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN")
-    if t:
-        return t
-    return subprocess.run(["gh", "auth", "token"], capture_output=True, text=True, check=True).stdout.strip()
+    t = os.environ.get("GEMINI_API_KEY", "").strip()
+    if not t:
+        raise RuntimeError("GEMINI_API_KEY is not set")
+    return t
 
 
 def ask(messages):
@@ -106,7 +109,7 @@ def ask(messages):
         with urllib.request.urlopen(req, timeout=180) as r:
             raw = r.read().decode("utf-8")
     except urllib.error.HTTPError as e:
-        raise RuntimeError(f"GitHub Models HTTP {e.code}: {e.read().decode('utf-8', 'replace')[:300]}")
+        raise RuntimeError(f"Gemini HTTP {e.code}: {e.read().decode('utf-8', 'replace')[:300]}")
     try:
         return json.loads(raw)["choices"][0]["message"]["content"]
     except (ValueError, KeyError, IndexError):
@@ -185,6 +188,9 @@ def main():
     ap.add_argument("--redo", action="store_true")
     a = ap.parse_args()
     data, texts = read_data(), refresh.load_texts()
+    if not os.environ.get("GEMINI_API_KEY", "").strip():
+        print("AI texts: no GEMINI_API_KEY — templates stay")
+        return
     gws = [a.gw] if a.gw else [g for g in reversed(complete_gws(data)) if a.redo or str(g) not in texts]
     done = 0
     for gw in gws[:max(a.max, 0)]:

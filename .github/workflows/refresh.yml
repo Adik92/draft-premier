@@ -13,7 +13,6 @@ on:
 
 permissions:
   contents: write
-  models: read      # GitHub Models: тексты выпусков пишет нейросеть (ai_texts.py)
 
 concurrency:
   group: refresh
@@ -34,10 +33,10 @@ jobs:
 
       # Новый доигранный тур → нейросеть пишет заголовок, разбор и награды (оба стиля).
       # Не получилось — выпуск выходит с шаблонными текстами, поэтому шаг не роняет workflow.
-      - name: Write round texts (GitHub Models)
+      - name: Write round texts (Gemini)
         continue-on-error: true
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           AI_MAX: ${{ github.event.inputs.ai_max || '2' }}
         run: python ai_texts.py --max "$AI_MAX"
 

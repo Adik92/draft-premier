@@ -219,6 +219,25 @@ a.bm:hover .bn{text-decoration:underline}
 .hz .hs{font-size:28px;line-height:1;color:var(--purple)}
 .hz b{font-size:15px}
 .hz p{font-family:var(--serif);font-size:15.5px;line-height:1.45;margin-top:2px}
+.hz .zn{font-size:12px;font-weight:700;color:var(--muted);letter-spacing:.3px}
+.betk{font:inherit;color:inherit;min-width:52px;min-height:34px;padding:0 6px;border:1px solid var(--rule);border-radius:6px;background:var(--sheet);cursor:pointer}
+button.betk:hover{border-color:var(--ink)}
+.betk[aria-pressed="true"],.betk.on{background:var(--ink);color:var(--paper);border-color:var(--ink);display:inline-block;line-height:32px}
+.bet-me{font-size:13.5px;margin-top:12px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.slips{margin-top:12px;padding-top:10px;border-top:1px solid var(--rule);font-size:13.5px}
+.slips summary{cursor:pointer}
+.slip{display:flex;gap:8px;align-items:baseline;padding:5px 0;border-bottom:1px dashed var(--rule)}
+.slip .who{font-weight:700;min-width:78px}
+.slip .picks{flex:1;display:flex;flex-wrap:wrap;gap:4px}
+.pk{font-size:12px;padding:1px 6px;border-radius:999px;background:var(--paper2)}
+.pk.W{background:#1f7a3a;color:#fff}.pk.L{text-decoration:line-through;color:var(--muted)}
+.net{font-family:var(--num);font-weight:700}
+.up{color:#1f7a3a}.dn{color:var(--red)}
+.bt{width:100%;border-collapse:collapse;margin-top:6px}
+.bt td{padding:5px 4px;border-top:1px dashed var(--rule)}
+.bt td:last-child,.bt td:nth-child(3){text-align:right;font-variant-numeric:tabular-nums}
+.bt tr.fav td{color:var(--muted);font-style:italic}
+.bet-note{font-size:11.5px;color:var(--muted);margin-top:10px;line-height:1.4}
 
 /* ---------- FIFA cards ---------- */
 .cards{display:flex;gap:14px;overflow-x:auto;padding:6px 2px 16px;scroll-snap-type:x mandatory;scroll-padding-left:2px}
@@ -659,6 +678,128 @@ function paulRecord(g){
   return {hit,n,favHit,favN};
 }
 
+/* =========================================================== zodiac
+   Real signs from birthdays (MM-DD; from the league chat and Adik). null = unknown → neutral ✦, no sign line. */
+const BDAY={109680:'02-21',109807:'10-16',109847:'09-21',110236:'05-07',110289:'10-17',115102:'12-05',155505:'02-09',155548:'08-03'};
+/* [glyph, name, genitive, element, last day as MMDD] */
+const ZOD=[['♑','Козерог','Козерога','earth',119],['♒','Водолей','Водолея','air',218],['♓','Рыбы','Рыб','water',320],['♈','Овен','Овна','fire',419],['♉','Телец','Тельца','earth',520],['♊','Близнецы','Близнецов','air',620],['♋','Рак','Рака','water',722],['♌','Лев','Льва','fire',822],['♍','Дева','Девы','earth',922],['♎','Весы','Весов','air',1022],['♏','Скорпион','Скорпиона','water',1121],['♐','Стрелец','Стрельца','fire',1221],['♑','Козерог','Козерога','earth',1231]];
+const ELEM={fire:'огня',earth:'земли',air:'воздуха',water:'воды'};
+function Z(id){const b=BDAY[id];if(!b)return null;const [mm,dd]=b.split('-').map(Number),md=mm*100+dd,z=ZOD.find(z=>md<=z[4]);return {g:z[0],n:z[1],gen:z[2],el:z[3]};}
+/* Fantasy-only advice per sign; no captains in Draft, so none here either. */
+const ZLINES={
+  'Овен':['Овны всё решают первыми — главное, не на вейверах в три ночи.','Марс, покровитель Овнов, любит нападающих: на скамейке не должно быть ни одного форварда.','Овну звёзды советуют упрямство: состав не трогать до самого дедлайна.'],
+  'Телец':['Телец не любит перемен — и звёзды сегодня за стабильный состав.','Венера шепчет Тельцу: защитники на ноль — это тоже красиво.','Тельцы медленно запрягают, но очки потом везут тачками.'],
+  'Близнецы':['Близнецы меняют решение трижды до дедлайна — четвёртое будет верным.','Меркурий советует Близнецам держать запасной план. И запасного кипера.','У Близнецов два мнения о каждом трансфере. Звёзды голосуют за второе.'],
+  'Рак':['Раку звёзды советуют не пятиться: свободные агенты сами не придут.','Луна, покровительница Раков, за домашние матчи: кто играет дома — в основу.','Рак держится за своих до последнего. Иногда стоит отпустить.'],
+  'Лев':['Лев рождён для первого места — осталось только набрать очков.','Солнце за Львов: звёздный состав, звёздные очки. По плану.','Львам звёзды советуют не рычать в чате до финального свистка.'],
+  'Дева':['Деве звёзды разрешают пересчитать ожидаемые голы ещё раз. И ещё.','Дева посчитала всё до очка — Меркурий за точность.','Перфекционизм Девы сегодня в плюс: в составе ни одной дырки.'],
+  'Весы':['Весы ищут баланс: две атаки, две защиты — и спокойный сон.','Венера советует Весам не взвешивать трансфер до дедлайна — взвесили и хватит.','Весам звёзды обещают равновесие. В жизни — да, в счёте матча — не надо.'],
+  'Скорпион':['Скорпион жалит в концовке — поздние замены звёзды одобряют.','Плутон за Скорпионов: тихий трансфер, громкий результат.','Скорпион помнит каждое поражение. Сопернику стоит волноваться.'],
+  'Стрелец':['Стрельцы целятся далеко — дифференциал тура звёзды одобряют.','Юпитер, покровитель Стрельцов, щедр на удачу. Рисковать можно.','Стрелец верит в лучшее — даже в защитника, который забивает.'],
+  'Козерог':['Козерог строит состав на годы вперёд. Звёзды просят про этот тур тоже не забыть.','Сатурн за Козерогов: дисциплина, сухие матчи и ни одного импульсивного трансфера.','Козерог карабкается по таблице медленно, но верно.'],
+  'Водолей':['Водолей мыслит нестандартно — неожиданный трансфер звёзды одобряют.','Уран за Водолеев: чем страннее состав, тем больше очков.','Водолею звёзды советуют не спорить с вейверами — они всё равно выиграют.'],
+  'Рыбы':['Рыбы плывут по течению тура — и течение сегодня попутное.','Нептун за Рыб: интуиция насчёт скамейки не подведёт.','Рыбам звёзды советуют довериться чуйке, а не статистике.']};
+function zodLine(g,id){const z=Z(id);return z?pick(ZLINES[z.n],g+id%7):'';}
+function zodMatch(g,id){
+  const od=oddsFor(g+1).find(o=>o.a===id||o.b===id);if(!od)return '';
+  const opp=od.a===id?od.b:od.a,a=Z(id),b=Z(opp);if(!a||!b)return '';
+  const on=BRO()?BN(opp):N(opp),el=[a.el,b.el].sort().join('-');
+  if(a.n===b.n)return `${a.n} против ${a.gen} (${on}) — зеркальный матч: звёзды не знают, за кого болеть.`;
+  if(a.el===b.el)return `Против ${on} — оба знаки ${ELEM[a.el]}: звёзды обещают нервную концовку.`;
+  if(el==='fire-water')return `${a.n} против ${b.gen} (${on}): ${a.el==='fire'?'огонь против воды':'вода против огня'} — кто-то закипит, кто-то потухнет.`;
+  if(el==='air-earth')return `${a.n} против ${b.gen} (${on}): ${a.el==='air'?'воздух против земли — полёт фантазии против холодного расчёта':'земля против воздуха — холодный расчёт против полёта фантазии'}.`;
+  return '';
+}
+/* Birthday in the week of the round's deadline (known only for the open round). */
+function bdayLine(g,id){
+  const b=BDAY[id];if(!b||!NX||NX.gw!==g+1)return '';
+  const d=new Date(NX.t),[mm,dd]=b.split('-').map(Number);
+  const hit=[-1,0,1].some(y=>{const x=Date.UTC(d.getUTCFullYear()+y,mm-1,dd);return x>=NX.t-7*864e5&&x<=NX.t+3*864e5;});
+  if(!hit)return '';
+  return BRO()?'🎂 У тебя днюха на неделе тура — звёзды подгонят удачу. Жасың құтты болсын!':'🎂 День рождения в неделю тура: звёзды обещают подарок. В очки он не конвертируется.';
+}
+
+/* =========================================================== БумерангБет для всех
+   Every manager bets ₸500 (virtual) on each match of the open round, at the page's odds.
+   No server: a slip is a link #bet/<gw>/<id>/<picks>/<t> that its author posts in the chat;
+   every browser that opens it files it in localStorage, so the league's slips gather wherever
+   people click them. <picks> = one digit per match, the index in IDS of the manager picked
+   (order-independent); <t> = base-36 minutes when the slip was made. */
+const STAKE=500;
+const SLIPS=(()=>{const v=LS.get('slips');return v&&typeof v==='object'?v:{};})();
+const saveSlips=()=>LS.set('slips',SLIPS);
+const betOpen=h=>!!(NX&&NX.gw===h&&Date.now()<NX.t&&fixturesOf(h).length&&!fixturesOf(h).some(m=>m.p1!==undefined));
+const slipOf=(h,id)=>(SLIPS[h]||{})[id]||null;
+const slipPicks=sl=>sl?sl.p.split('').map(d=>IDS[+d]).filter(Boolean):[];
+function slipCode(h,picks){return picks.map(id=>IDS.indexOf(id)).join('');}
+function setPick(h,pid){
+  const os=oddsFor(h),o=os.find(o=>o.a===pid||o.b===pid);if(!o||!me||!betOpen(h))return;
+  const cur=slipPicks(slipOf(h,me)).filter(x=>x!==o.a&&x!==o.b),had=slipPicks(slipOf(h,me)).includes(pid);
+  const picks=had?cur:[...cur,pid];
+  (SLIPS[h]=SLIPS[h]||{});
+  if(picks.length)SLIPS[h][me]={p:slipCode(h,picks),t:Math.floor(Date.now()/6e4)};else delete SLIPS[h][me];
+  saveSlips();
+}
+/* settle one slip: {n, hit, net, open, rows:[{pid,k,res:'W'|'L'|'D'|null}]} */
+function settle(h,sl){
+  const os=oddsFor(h);let n=0,hit=0,net=0,open=0;const rows=[];
+  slipPicks(sl).forEach(pid=>{
+    const o=os.find(o=>o.a===pid||o.b===pid);if(!o)return;const k=o.a===pid?o.oa:o.ob;
+    if(!o.played){open++;rows.push({pid,k,res:null});return;}
+    const w=winnerOf(o.m);n++;
+    if(w===null){rows.push({pid,k,res:'D'});return;}
+    if(w===pid){hit++;net+=Math.round(STAKE*(k-1));rows.push({pid,k,res:'W'});}else{net-=STAKE;rows.push({pid,k,res:'L'});}
+  });
+  return {n,hit,net,open,rows};
+}
+/* season standings over every slip this browser has seen; 'Фавориты' = always back the favourite */
+function betTable(){
+  const tot={};
+  Object.keys(SLIPS).forEach(h=>Object.keys(SLIPS[h]).forEach(id=>{const r=settle(+h,SLIPS[h][id]);if(!r.n)return;const t=tot[id]=tot[id]||{n:0,hit:0,net:0,gws:0};t.n+=r.n;t.hit+=r.hit;t.net+=r.net;t.gws++;}));
+  const rows=Object.keys(tot).map(id=>({id:+id,...tot[id]})).sort((a,b)=>b.net-a.net||b.hit-a.hit);
+  if(!rows.length)return null;
+  let fn=0,fh=0,fnet=0;
+  Object.keys(SLIPS).forEach(h=>oddsFor(+h).forEach(o=>{if(!o.played)return;const f=favOf(o);if(f===null)return;const w=winnerOf(o.m);if(w===null){fn++;return;}fn++;if(w===f){fh++;fnet+=Math.round(STAKE*((f===o.a?o.oa:o.ob)-1));}else fnet-=STAKE;}));
+  return {rows,fav:{n:fn,hit:fh,net:fnet}};
+}
+const fmtNet=n=>(n>0?'+':n<0?'−':'')+fmtT(Math.abs(n));
+function betShareText(h){
+  const ps=slipPicks(slipOf(h,me));
+  const on=f=>ps.map(id=>id===me?'себя':f(id)).join(', ');
+  return BRO()?`🎰 БумерангБет, тур ${h}. ${BN(me)} ставит на: ${on(BA)}. Кидайте свои, мужики:`
+              :`🎰 БумерангБет, тур ${h}. ${N(me)} ставит на: ${on(NA)}. Ваши ставки — по ссылке:`;
+}
+/* #bet/... → file the slip, then show the front page */
+function takeSlip(){
+  const m=/^#bet\/(\d+)\/(\d+)\/([0-7]{1,8})\/([0-9a-z]{1,9})$/.exec(location.hash);if(!m)return false;
+  const h=+m[1],id=+m[2],t=parseInt(m[4],36),os=oddsFor(h);
+  history.replaceState(null,'',location.pathname+location.search+'#');
+  const picks=m[3].split('').map(d=>IDS[+d]),ms=picks.map(p=>os.find(o=>o.a===p||o.b===p));
+  if(!E[id]||!os.length||ms.some(x=>!x)||new Set(ms).size!==ms.length){toast('Купон битый — пусть пришлют заново');return true;}
+  if(NX&&NX.gw===h&&t*6e4>NX.t){toast('Купон сделан после дедлайна — не принимаем');return true;}
+  const old=slipOf(h,id);
+  if(old&&old.t>t){toast(`У нас уже есть более свежий купон ${BRO()?BG(id):NA(id)}`);return true;}
+  (SLIPS[h]=SLIPS[h]||{})[id]={p:m[3],t};saveSlips();
+  toast(BRO()?`Купон ${BG(id)} на тур ${h} принят 🎰`:`Купон ${NA(id)} на тур ${h} записан`);
+  return true;
+}
+function betHtml(h){
+  const open=betOpen(h),mine=me?slipOf(h,me):null,ids=Object.keys(SLIPS[h]||{}).map(Number).sort((a,b)=>a===me?-1:b===me?1:0);
+  let out='';
+  if(open)out+=me?`<p class="bet-me">${mine?`Ваш купон: ${slipPicks(mine).length} из ${oddsFor(h).length} · ₸${STAKE} на матч`:'Жмите на коэффициент — это ставка ₸'+STAKE+' (виртуальных).'}
+      ${mine?`<button class="pill-btn" data-betshare="${h}">В чат ↗</button>`:''}</p>`
+    :`<p class="bet-me">Чтобы поставить, выберите себя — <button class="pill-btn" data-pickme>«Я в лиге»</button></p>`;
+  else if(!oddsFor(h).every(o=>o.played))out+=`<p class="bet-me">Приём ставок на тур ${h} закрыт — тур идёт.</p>`;
+  if(ids.length){
+    out+=`<div class="slips"><b>Купоны лиги · тур ${h}</b>`+ids.map(id=>{const r=settle(h,SLIPS[h][id]);
+      return `<div class="slip"><span class="who">${esc(BRO()?BN(id):N(id))}</span><span class="picks">${r.rows.map(x=>`<span class="pk${x.res?' '+x.res:''}" title="кф ${fmtK(x.k)}">${esc(BRO()?BN(x.pid):N(x.pid))}${x.res==='W'?' ✓':x.res==='L'?' ✗':x.res==='D'?' =':''}</span>`).join('')}</span>${r.n?`<span class="net ${r.net>=0?'up':'dn'}">${fmtNet(r.net)}</span>`:''}</div>`;}).join('')+`</div>`;
+  }
+  const T=betTable();
+  if(T)out+=`<details class="slips"><summary><b>Сезон ставок</b> · ${T.rows.length} ${pl(T.rows.length,'игрок','игрока','игроков')}</summary><table class="bt"><tbody>${T.rows.map((r,i)=>`<tr><td>${i+1}</td><td>${esc(N(r.id))}</td><td>${r.hit} из ${r.n}</td><td class="${r.net>=0?'up':'dn'}">${fmtNet(r.net)}</td></tr>`).join('')}<tr class="fav"><td></td><td>Всегда на фаворита</td><td>${T.fav.hit} из ${T.fav.n}</td><td class="${T.fav.net>=0?'up':'dn'}">${fmtNet(T.fav.net)}</td></tr></tbody></table></details>`;
+  out+=`<p class="bet-note">Ставки виртуальные${BRO()?' — Kazeken Bank такие не принимает':''}. Купоны друзей появляются у вас, когда открываете их ссылки из чата. Ничья — ставка возвращается.</p>`;
+  return out;
+}
+
 /* badges */
 function badges(s,id){
   const gi=GI(s.g),b=[],st=s.streak[id],sq=s.sq.wins[id];
@@ -749,7 +890,9 @@ function awardsTpl(g){
 }
 
 function horo(g,id){
-  if(BRO())return horoBro(g,id);
+  return [zodLine(g,id),BRO()?horoBro(g,id):horoPaper(g,id),zodMatch(g,id),bdayLine(g,id)].filter(Boolean).join(' ');
+}
+function horoPaper(g,id){
   const s=S(g),gi=GI(g),h=g+1,od=oddsFor(h).find(o=>o.a===id||o.b===id);
   if(!od)return 'Звёзды молчат: следующего тура в календаре нет. Отдыхайте.';
   const opp=od.a===id?od.b:od.a,k=od.a===id?od.oa:od.ob,f=favOf(od),fav=f===id,st=s.streak[id],v=(id+g)%3;
@@ -771,94 +914,126 @@ function horo(g,id){
 let VOICE=LS.get('voice')==='paper'?'paper':'bro';
 const BRO=()=>VOICE==='bro';
 const pick=(arr,seed)=>arr[Math.abs(seed|0)%arr.length];
+/* Chat nicknames (from the league WhatsApp): nom, gen, acc, dat, instr. «Мужики» only; the paper
+   voice and every table keep the official names. Teasing stays about fantasy football. */
+const NICK={109680:['Ергалиша','Ергалиши','Ергалишу','Ергалише','Ергалишей','ergali'],
+  109807:['Казекен','Казекена','Казекена','Казекену','Казекеном','kazeken'],
+  109847:['Сага','Саги','Сагу','Саге','Сагой','saga'],
+  110236:['Адикен','Адикена','Адикена','Адикену','Адикеном','adik'],
+  110289:['Дула','Дулы','Дулу','Дуле','Дулой','dula'],
+  115102:['Сэм','Сэма','Сэма','Сэму','Сэмом','sam'],
+  155505:['Фейс','Фейса','Фейса','Фейсу','Фейсом','feis'],
+  155548:['Илюха','Илюхи','Илюху','Илюхе','Илюхой','ilyas']};
+const nk=(id,i,f)=>NICK[id]?NICK[id][i]:f(id);
+const BN=id=>nk(id,0,N),BG=id=>nk(id,1,NA),BA=id=>nk(id,2,NA),BD=id=>nk(id,3,ND),BI=id=>nk(id,4,NI);
+const WHO=id=>NICK[id]?NICK[id][5]:'';
+const idOf=tag=>IDS.find(id=>WHO(id)===tag);
+const sp_=s=>s?' '+s:'';
+/* Running jokes of the chat, each fired only by a matching fact. */
+const MEME={
+  hero:{sam:['Плов сегодня за счёт Сэма.'],dula:['«Рахмет, жигиттер!» — уже пишет Дула.'],ilyas:['Жоска.'],
+    kazeken:['«Ошалеть, я что, начал побеждать?» — Казекен.'],saga:['Проклятие, похоже, взяло выходной.'],
+    feis:['Фейс в прайме, это не новость.'],ergali:['Подкаст на эту тему уже записывается.'],adik:['Даже дашборд удивился.']},
+  robbed:{ergali:['Финал, не финал — без разницы.','Ергалиша верен себе: проигрывать красиво.'],saga:['Вот теперь проклятие настоящее.'],
+    ilyas:['Жоска, конечно.'],kazeken:['Ошалеть.']},
+  spoon:{ilyas:['Трансферы опять забыл сделать?'],saga:['Проклятие, говорит. Верим.'],kazeken:['Ошалеть.'],
+    ergali:['Скидочную карту найти проще, чем очки.']},
+  narrow:{saga:['Сага опять на тоненького. Жалуется на проклятие, а сам фартовый как всегда.']},
+  excl:{ilyas:'жоска',kazeken:'ошалеть'}
+};
+const meme=(kind,id,seed)=>{const L=(MEME[kind]||{})[WHO(id)];return L?pick(L,seed):'';};
 const CROWD={2:'двое',3:'трое',4:'четверо',5:'пятеро',6:'шестеро',7:'семеро'};
-const phrB=x=>x.r==='W'?`вынес ${NA(x.opp)} ${x.my}:${x.th}`:x.r==='L'?`слил ${ND(x.opp)} ${x.my}:${x.th}`:`разошёлся миром с ${NI(x.opp)} ${x.my}:${x.th}`;
+const phrB=x=>x.r==='W'?`вынес ${BA(x.opp)} ${x.my}:${x.th}`:x.r==='L'?`слил ${BD(x.opp)} ${x.my}:${x.th}`:`разошёлся миром с ${BI(x.opp)} ${x.my}:${x.th}`;
 function storyBro(g){
   const s=S(g),P=s.prev,gi=GI(g),L1=s.table[0].id,L2=s.table[1].id,gap=s.table[0].pts-s.table[1].pts;
   const x1=gi.resOf(L1),x2=gi.resOf(L2);
-  const phrR=id=>{const x=gi.resOf(id);return x.r==='L'&&gi.robbed.includes(id)?`настрелял ${x.my} и всё равно слил ${ND(x.opp)}`:phrB(x);};
+  const phrR=id=>{const x=gi.resOf(id);return x.r==='L'&&gi.robbed.includes(id)?`настрелял ${x.my} и всё равно слил ${BD(x.opp)}`:phrB(x);};
   const gapB=gap?`отрыв ${och(gap)}`:'по очкам ровно, первое место решает FPL';
   const rec=P&&gi.s[gi.hero]>P.hi.s;
   let head,dek;
-  if(!P){head=`${N(L1)} открыл сезон с ноги`;dek=`Первый тур, брат: ${N(L1)} ${phrB(x1)}. Больше всех настрелял ${N(gi.hero)} — ${och(gi.s[gi.hero])}.`;}
-  else if(P.table[0].id!==L1){const old=P.table[0].id;head=pick([`${N(L1)} подвинул ${NA(old)} с трона`,`Смена власти: теперь главный ${N(L1)}`],g);dek=`${N(L1)} ${phrR(L1)}, а ${N(old)} ${phrR(old)}. Новый босс на районе, ${gapB}.`;}
-  else if(rec){head=`${N(gi.hero)} выдал ${och(gi.s[gi.hero])} — рекорд сезона`;dek=`${N(gi.hero)} ${phrR(gi.hero)} и снёс старый рекорд (было ${P.hi.s}). Наверху ${N(L1)}, ${gapB}.`;}
+  if(!P){head=`${BN(L1)} открыл сезон с ноги`;dek=`Первый тур, брат: ${BN(L1)} ${phrB(x1)}. Больше всех настрелял ${BN(gi.hero)} — ${och(gi.s[gi.hero])}.`;}
+  else if(P.table[0].id!==L1){const old=P.table[0].id;head=pick([`${BN(L1)} подвинул ${BA(old)} с трона`,`Смена власти: теперь главный ${BN(L1)}`],g);dek=`${BN(L1)} ${phrR(L1)}, а ${BN(old)} ${phrR(old)}. Новый босс на районе, ${gapB}.`;}
+  else if(rec){head=`${BN(gi.hero)} выдал ${och(gi.s[gi.hero])} — рекорд сезона`;dek=`${BN(gi.hero)} ${phrR(gi.hero)} и снёс старый рекорд (было ${P.hi.s}). Наверху ${BN(L1)}, ${gapB}.`;}
   else if(x1.opp===L2){
-    if(x1.r==='D'){head='Топ-матч вничью, все при своих';dek=`${N(L1)} и ${N(L2)} разошлись ${x1.my}:${x1.th}. ${cap(gapB)}.`;}
-    else{const w=x1.r==='W'?L1:L2;head=`${N(w)} забрал дерби верхушки`;dek=`${N(w)} ${phrR(w)} в замесе первых двух. ${cap(gapB)}.`;}
+    if(x1.r==='D'){head='Топ-матч вничью, все при своих';dek=`${BN(L1)} и ${BN(L2)} разошлись ${x1.my}:${x1.th}. ${cap(gapB)}.`;}
+    else{const w=x1.r==='W'?L1:L2;head=`${BN(w)} забрал дерби верхушки`;dek=`${BN(w)} ${phrR(w)} в замесе первых двух. ${cap(gapB)}.`;}
   }
-  else if(x1.r==='L'&&P.streak[L1].r==='W'&&P.streak[L1].k>=4){const k=P.streak[L1].k;head=`${N(x1.opp)} тормознул ${NA(L1)}: ${k} ${pl(k,'победа','победы','побед')} подряд — и стоп`;dek=`Брат, ${x1.th}:${x1.my} — и король на вечер без короны. ${N(L2)} ${phrR(L2)}. ${N(L1)} пока сверху, ${gapB}.`;}
-  else if(x1.r==='L'&&x2.r==='L'){head=`${N(x2.opp)} прикрыл ${NA(L1)}`;dek=`${N(x1.opp)} уронил лидера ${x1.th}:${x1.my}, но ${N(x2.opp)} тут же тормознул ${NA(L2)} ${x2.th}:${x2.my}. Отрыв как был: ${och(gap)}.`;}
-  else if(x1.r!=='W'&&x2.r==='W'){head=gap===0?`${N(L2)} догнал ${NA(L1)} и дышит в затылок`:`${N(L2)} подтягивается: до ${NA(L1)} ${och(gap)}`;dek=`${N(L1)} ${phrR(L1)}, а ${N(L2)} ${phrR(L2)}. Наверху становится жарко.`;}
-  else if(x1.r==='W'&&x2.r!=='W'){head=`${N(L1)} отрывается: +${gap}, догоняйте`;dek=`${N(L1)} ${phrR(L1)}, а ${N(L2)} ${phrR(L2)}. Погоня буксует.`;}
-  else if(x1.r==='W'&&x2.r==='W'){const sk=s.streak[L1].k,hr=gi.hero;head=sk>=4?pick([`${N(L1)} не тормозит: ${sk} ${pl(sk,'победа','победы','побед')} подряд`,`${N(L1)} на серии — ${sk} подряд, кто-нибудь остановит?`,`${sk}-я подряд: ${N(L1)} просто издевается`],sk):(hr!==L1&&hr!==L2&&gi.s[hr]>=60)?`${N(hr)} разнёс тур, но верхушка не дрогнула`:pick([`${N(L1)} и ${N(L2)} не сбавляют`,'Наверху без осечек, брат',`Верхушка отбилась: ${N(L1)} и ${N(L2)} снова с победой`],g);dek=`Оба сверху выиграли: ${N(L1)} ${phrR(L1)}, ${N(L2)} ${phrR(L2)}. ${cap(gapB)}.`;}
-  else{head=`${N(L1)} всё ещё главный`;dek=`${N(L1)} ${phrR(L1)}, ${N(L2)} ${phrR(L2)}. ${cap(gapB)}.`;}
+  else if(x1.r==='L'&&P.streak[L1].r==='W'&&P.streak[L1].k>=4){const k=P.streak[L1].k;head=`${BN(x1.opp)} тормознул ${BA(L1)}: ${k} ${pl(k,'победа','победы','побед')} подряд — и стоп`;dek=`Брат, ${x1.th}:${x1.my} — ${MEME.excl[WHO(x1.opp)]||'и король на вечер без короны'}. ${BN(L2)} ${phrR(L2)}.${sp_(gi.robbed.includes(L2)?meme('robbed',L2,g):'')} ${BN(L1)} пока сверху, ${gapB}.`;}
+  else if(x1.r==='L'&&x2.r==='L'){head=`${BN(x2.opp)} прикрыл ${BA(L1)}`;dek=`${BN(x1.opp)} уронил лидера ${x1.th}:${x1.my}, но ${BN(x2.opp)} тут же тормознул ${BA(L2)} ${x2.th}:${x2.my}. Отрыв как был: ${och(gap)}.`;}
+  else if(x1.r!=='W'&&x2.r==='W'){head=gap===0?`${BN(L2)} догнал ${BA(L1)} и дышит в затылок`:`${BN(L2)} подтягивается: до ${BG(L1)} ${och(gap)}`;dek=`${BN(L1)} ${phrR(L1)}, а ${BN(L2)} ${phrR(L2)}. Наверху становится жарко.`;}
+  else if(x1.r==='W'&&x2.r!=='W'){head=`${BN(L1)} отрывается: +${gap}, догоняйте`;dek=`${BN(L1)} ${phrR(L1)}, а ${BN(L2)} ${phrR(L2)}. Погоня буксует.`;}
+  else if(x1.r==='W'&&x2.r==='W'){const sk=s.streak[L1].k,hr=gi.hero;head=sk>=4?pick([`${BN(L1)} не тормозит: ${sk} ${pl(sk,'победа','победы','побед')} подряд`,`${BN(L1)} на серии — ${sk} подряд, кто-нибудь остановит?`,`${sk}-я подряд: ${BN(L1)} просто издевается`],sk):(hr!==L1&&hr!==L2&&gi.s[hr]>=60)?`${BN(hr)} разнёс тур, но верхушка не дрогнула`:pick([`${BN(L1)} и ${BN(L2)} не сбавляют`,'Наверху без осечек, брат',`Верхушка отбилась: ${BN(L1)} и ${BN(L2)} снова с победой`],g);dek=`Оба сверху выиграли: ${BN(L1)} ${phrR(L1)}, ${BN(L2)} ${phrR(L2)}. ${cap(gapB)}.`;}
+  else{head=`${BN(L1)} всё ещё главный`;dek=`${BN(L1)} ${phrR(L1)}, ${BN(L2)} ${phrR(L2)}. ${cap(gapB)}.`;}
 
   // разбор
   const hh=gi.hero,hx=gi.resOf(hh),sp=gi.spoon,sx=gi.resOf(sp);
-  let p1=pick(['Короче, мужики, разбор. ','Короче, джиги, разбор. ','Так, мужики, разбор по туру. '],g)+(gi.heroes.length>1?`${andList(gi.heroes)} выдали по ${gi.s[hh]} — делят звание лучших в туре.`
-    :`${N(hh)} выдал ${gi.s[hh]} — лучший в туре — и `+(hx.r==='W'?`вынес ${NA(hx.opp)} ${hx.my}:${hx.th}.`:hx.r==='L'?`всё равно слил ${ND(hx.opp)} ${hx.my}:${hx.th}. Бывает и такое.`:`разошёлся миром с ${NI(hx.opp)}.`));
-  if(gi.robbed.length&&!gi.heroes.includes(gi.robbed[0])){const r=gi.robbed[0];p1+=` ${N(r)}, бро, у тебя ${ordM(gi.order.indexOf(r)+1)} результат тура, и ты в минусе. Это не футбол, это рулетка.`;}
-  p1+=gi.spoons.length>1?` Меньше всех — ${andList(gi.spoons)}, по ${gi.s[sp]}. Ребят, ну вы чего.`
-    :` ${N(sp)} вообще ${gi.s[sp]} — меньше всех`+(sx.r==='W'?`, и всё равно вынес ${NA(sx.opp)}. Везёт же некоторым.`:sx.r==='L'?`, ещё и ${ND(sx.opp)} отдал.`:`, но как-то наскрёб ничью с ${NI(sx.opp)}.`)+(sp===gi.leaderBefore?' Видно, корону отполировал и прилёг.':'');
+  let p1=pick(['Короче, мужики, разбор. ','Короче, джиги, разбор. ','Так, мужики, разбор по туру. '],g)+(gi.heroes.length>1?`${andList(gi.heroes,BN)} выдали по ${gi.s[hh]} — делят звание лучших в туре.`
+    :`${BN(hh)} выдал ${gi.s[hh]} — лучший в туре — и `+(hx.r==='W'?`вынес ${BA(hx.opp)} ${hx.my}:${hx.th}.${sp_(meme('hero',hh,g))}`:hx.r==='L'?`всё равно слил ${BD(hx.opp)} ${hx.my}:${hx.th}. Бывает и такое.`:`разошёлся миром с ${BI(hx.opp)}.`));
+  if(gi.robbed.length&&!gi.heroes.includes(gi.robbed[0])){const r=gi.robbed[0];p1+=` ${BN(r)}, бро, у тебя ${ordM(gi.order.indexOf(r)+1)} результат тура, и ты в минусе. Это не футбол, это рулетка.`;}
+  p1+=gi.spoons.length>1?` Меньше всех — ${andList(gi.spoons,BN)}, по ${gi.s[sp]}. Ребят, ну вы чего.`
+    :` ${BN(sp)} вообще ${gi.s[sp]} — меньше всех`+(sx.r==='W'?`, и всё равно вынес ${BA(sx.opp)}. Везёт же некоторым.`:sx.r==='L'?`, ещё и ${BD(sx.opp)} отдал.`:`, но как-то наскрёб ничью с ${BI(sx.opp)}.`)+(WHO(sp)==='feis'&&REDRAFT.some(r=>g>=r&&g<r+3)?' Что он думает про передрафт, Фейс уже написал в чат — цитировать не будем.':sp===gi.leaderBefore?' Видно, корону отполировал и прилёг.':sp_(meme('spoon',sp,g)));
   const ups=s.table.filter(r=>r.move>0).sort((a,b)=>b.move-a.move),downs=s.table.filter(r=>r.move<0).sort((a,b)=>a.move-b.move);
-  let p2=P?(ups.length?`По таблице: ${N(ups[0].id)} залетел на ${ord(ups[0].rank)}`+(downs.length?`, ${N(downs[0].id)} съехал на ${ord(downs[0].rank)}.`:'.'):'По таблице без движухи.'):'';
-  p2+=` ${N(L1)} всё ещё наверху, ${gapB}${P&&x1.r==='L'?', но уже без понтов':''}.`;
+  const sg=idOf('saga'),sx2=sg&&gi.resOf(sg),kz=idOf('kazeken');
+  let p2=sx2&&sx2.r==='W'&&sx2.my-sx2.th<=3?`${meme('narrow',sg,g).replace('Сага опять на тоненького.',`Сага опять на тоненького: ${sx2.my}:${sx2.th} против ${BG(sx2.opp)}.`)} `:'';
+  if(kz&&gi.stole.some(w=>gi.resOf(w).opp===kz)){const w=gi.stole.find(w=>gi.resOf(w).opp===kz),x=gi.resOf(w);p2+=`${BN(w)} обыграл Казекена ${x.my}:${x.th} при среднем ${dec(gi.avg)}. «Ошалеть», — сказал Казекен. `;}
+  p2+=P?(ups.length?`По таблице: ${BN(ups[0].id)} залетел на ${ord(ups[0].rank)}`+(downs.length?`, ${BN(downs[0].id)} съехал на ${ord(downs[0].rank)}.`:'.'):'По таблице без движухи.'):'';
+  p2+=` ${BN(L1)} всё ещё наверху, ${gapB}${P&&x1.r==='L'?', но уже без понтов':''}.`;
   const hotS=IDS.filter(id=>s.streak[id].k>=3).sort((a,b)=>s.streak[b].k-s.streak[a].k)[0];
-  if(hotS){const st=s.streak[hotS];p2+=st.r==='W'?` ${N(hotS)} на серии — ${st.k} ${pl(st.k,'победа','победы','побед')} подряд, не сглазьте.`:st.r==='L'?` ${N(hotS)} — ${st.k} ${pl(st.k,'поражение','поражения','поражений')} подряд. Брат, держись.`:` ${N(hotS)} — ${st.k} ${pl(st.k,'ничья','ничьи','ничьих')} подряд, мастер компромиссов.`;}
+  if(hotS){const st=s.streak[hotS];p2+=st.r==='W'?` ${BN(hotS)} на серии — ${st.k} ${pl(st.k,'победа','победы','побед')} подряд, не сглазьте.`:st.r==='L'?` ${BN(hotS)} — ${st.k} ${pl(st.k,'поражение','поражения','поражений')} подряд. Брат, держись.`:` ${BN(hotS)} — ${st.k} ${pl(st.k,'ничья','ничьи','ничьих')} подряд, мастер компромиссов.`;}
   const sqg=s.sq.games.find(G=>G.rounds.some(r=>r.gw===g)),sqr=sqg&&sqg.rounds.find(r=>r.gw===g),sqn=sqg?s.sq.games.indexOf(sqg)+1:0;
-  if(sqr){p2+=sqr.champ?` «Кальмар» №${sqn} закрыт: ${fmtT(sqg.pot)} забирает ${N(sqr.champ)}, красавчик.`
+  if(sqr){p2+=sqr.champ?` «Кальмар» №${sqn} закрыт: ${fmtT(sqg.pot)} забирает ${BN(sqr.champ)}, красавчик.`
     :!sqr.out.length?` В «Кальмаре» №${sqn} все проскочили — в игре по-прежнему ${sqr.safe.length}.`
-    :sqr.out.length===1?` В «Кальмаре» №${sqn} на выход ${N(sqr.out[0])} — ${pl(sqr.safe.length,'остался','осталось','осталось')} ${sqr.safe.length}.`
-    :` В «Кальмаре» №${sqn} на выход сразу ${CROWD[sqr.out.length]||sqr.out.length}: ${andList(sqr.out)}.`;}
+    :sqr.out.length===1?` В «Кальмаре» №${sqn} на выход ${BN(sqr.out[0])} — ${pl(sqr.safe.length,'остался','осталось','осталось')} ${sqr.safe.length}.`
+    :` В «Кальмаре» №${sqn} на выход сразу ${CROWD[sqr.out.length]||sqr.out.length}: ${andList(sqr.out,BN)}.`;}
   const gl=gi.ms.filter(m=>winnerOf(m)!==null).length;
-  p2+=gl?` В кассу ещё ${fmtT(gl*500)}, там уже ${fmtT(s.kTotal)} — ${pick(['копим на той','скоро хватит на той','джиги, той не за горами'],g)}.`:` Одни ничьи — касса голодает, всё те же ${fmtT(s.kTotal)}.`;
+  p2+=gl?` Kazeken Bank пополнился на ${fmtT(gl*500)}, там уже ${fmtT(s.kTotal)} — ${pick(['копим на той','скоро хватит на той','джиги, той не за горами'],g)}.`:` Одни ничьи — касса голодает, всё те же ${fmtT(s.kTotal)}.`;
 
   // слово старшего
   const avgs=s.gws.map(x=>sum(IDS.map(id=>score[x][id]))/IDS.length),season=sum(avgs)/avgs.length,v=g%3;let quote;
   if(s.gws.length>=3&&gi.avg<=Math.min(...avgs))quote=`Средний по туру — ${dec(gi.avg)}, худший в сезоне. ${pick(['Мужики','Джиги'],g)}, замены сами себя не сделают.`;
   else if(s.gws.length>=3&&gi.avg>=Math.max(...avgs))quote=`Средний по туру — ${dec(gi.avg)}, лучший в сезоне. Вот это я понимаю — проснулись.`;
-  else if(REDRAFT.includes(g))quote=gi.avg<season?`Средний по туру — ${dec(gi.avg)}. Передрафт сделали, а играем как раньше. Состав поменяли, голову забыли.`:`Средний по туру — ${dec(gi.avg)}. Передрафт кому-то явно зашёл.`;
-  else if(gi.avg<season)quote=pick([`Средний — ${dec(gi.avg)} при сезонных ${dec(season)}. Футбол был, очки не завезли.`,`${dec(gi.avg)} в среднем. Защитники довольны, нападающие пусть объяснятся в чате.`,`Средний — ${dec(gi.avg)}. Кто-то опять оставил на банке не тех. Не будем показывать пальцем.`],v);
+  else if(REDRAFT.includes(g))quote=gi.avg<season?`Средний по туру — ${dec(gi.avg)}. Передрафт сделали, а играем как раньше. Состав поменяли, голову забыли. Сорян, лишнее было.`:`Средний по туру — ${dec(gi.avg)}. Передрафт кому-то явно зашёл.`;
+  else if(gi.avg<season)quote=pick([`Средний — ${dec(gi.avg)} при сезонных ${dec(season)}. Футбол был, очки не завезли.`,`${dec(gi.avg)} в среднем. Защитники довольны, нападающие пусть объяснятся в чате.`,`Средний — ${dec(gi.avg)}. Кто-то опять оставил на банке не тех. Не будем показывать пальцем. Сорян, лишнее было.`],v);
   else quote=pick([`Средний — ${dec(gi.avg)} при сезонных ${dec(season)}. Вот это движ, уважаю.`,`${dec(gi.avg)} в среднем — такой тур не стыдно маме показать.`,`Средний — ${dec(gi.avg)}. Пики отработали, можно и на шашлык.`],v);
   return {head,dek,report:[p1,p2.trim()],quote};
 }
 function awardsBro(g){
   const s=S(g),gi=GI(g),a=[];
   const sp=gi.spoon,sx=gi.resOf(sp);
-  if(gi.spoons.length>1)a.push(['🥄','Деревянная ложка',andList(gi.spoons),`По ${och(gi.s[sp])} — делят дно тура. ${pick(['Мужики','Джиги'],g)} по несчастью.`,`#players/${sp}`]);
-  else a.push(['🥄','Деревянная ложка',N(sp),`${och(gi.s[sp])}, последний в туре`+(sp===gi.leaderBefore?(s.table[0].id===sp?' и первый в таблице. Брат, ты лидер или турист?':', и корона улетела. Ну ты чего, брат.'):sx.r==='W'?'. И всё равно победа — как так, брат?':'. Ну хотя бы не скучно.'),`#players/${sp}`]);
+  if(gi.spoons.length>1)a.push(['🥄','Деревянная ложка',andList(gi.spoons,BN),`По ${och(gi.s[sp])} — делят дно тура. ${pick(['Мужики','Джиги'],g)} по несчастью.`,`#players/${sp}`]);
+  else a.push(['🥄','Деревянная ложка',BN(sp),`${och(gi.s[sp])}, последний в туре`+(sp===gi.leaderBefore?(s.table[0].id===sp?' и первый в таблице. Брат, ты лидер или турист?':', и корона улетела. Ну ты чего, брат.'):sx.r==='W'?'. И всё равно победа — как так, брат?':'. Ну хотя бы не скучно.'),`#players/${sp}`]);
   if(gi.robbed.length){const r=gi.robbed[0],x=gi.resOf(r),beats=IDS.filter(j=>j!==r&&gi.s[r]>gi.s[j]).length;
-    a.push(['🔫','Обнесли',N(r),`${och(gi.s[r])}, разнёс бы ${beats} из ${IDS.length-1}, но выпал ${N(x.opp)}. Это не поражение, это разбой средь бела дня.`,`#h2h/${r}/${x.opp}`]);}
+    a.push(['🔫','Обнесли',BN(r),`${och(gi.s[r])}, разнёс бы ${beats} из ${IDS.length-1}, но выпал ${BN(x.opp)}. ${WHO(r)==='ergali'?'Даже не финал, а всё равно мимо.':'Это не поражение, это разбой средь бела дня.'}`,`#h2h/${r}/${x.opp}`]);}
   else if(!winnerOf(gi.blow))a.push(['🤝','Мир, дружба, жвачка','Все','Ни одной победы, все матчи вничью. Касса в шоке, мужики обнялись.','#table']);
-  else{const m=gi.blow,w=winnerOf(m),l=w===m.e1?m.e2:m.e1;a.push(['💥','Разнос тура',N(w),`Разнёс ${NA(l)} ${score[g][w]}:${score[g][l]}, разница ${och(gi.margin(m))}. ${N(l)}, брат, мы всё видели.`,`#h2h/${w}/${l}`]);}
-  if(gi.stole.length){const w=gi.stole[0],x=gi.resOf(w);a.push(['🍀','Украл победу',N(w),`${gi.s[w]} при среднем ${dec(gi.avg)} — и всё равно тащит. ${N(x.opp)} уже строчит в VAR, ответ придёт к следующему сезону.`,`#h2h/${w}/${x.opp}`]);}
-  else{const m=gi.thr;a.push(['🎢','На тоненького',`${N(m.e1)} и ${N(m.e2)}`,`${m.p1}:${m.p2}, разница ${och(gi.margin(m))}. Кто досмотрел до конца — тот поседел.`,`#h2h/${m.e1}/${m.e2}`]);}
+  else{const m=gi.blow,w=winnerOf(m),l=w===m.e1?m.e2:m.e1;a.push(['💥','Разнос тура',BN(w),`Разнёс ${BA(l)} ${score[g][w]}:${score[g][l]}, разница ${och(gi.margin(m))}. ${BN(l)}, брат, мы всё видели.`,`#h2h/${w}/${l}`]);}
+  if(gi.stole.length){const w=gi.stole[0],x=gi.resOf(w);a.push(['🍀','Украл победу',BN(w),`${gi.s[w]} при среднем ${dec(gi.avg)} — и всё равно тащит. ${WHO(x.opp)==='kazeken'?'Казекен уже строчит в VAR и пересчитывает через copilot.':BN(x.opp)+' уже строчит в VAR, ответ придёт к следующему сезону.'}`,`#h2h/${w}/${x.opp}`]);}
+  else{const m=gi.thr;a.push(['🎢','На тоненького',`${BN(m.e1)} и ${BN(m.e2)}`,`${m.p1}:${m.p2}, разница ${och(gi.margin(m))}. Кто досмотрел до конца — тот поседел.`,`#h2h/${m.e1}/${m.e2}`]);}
   const diff={};IDS.forEach(id=>diff[id]=s.rank[id]-s.apRank[id]);
   const rb=maxBy(diff),bl=minBy(diff);
   if(diff[rb]<=0)a.push(['🌌','Параллельная вселенная','Всё честно','Таблица один в один с «все против всех». Календарь пока никого не кинул.','#stats']);
-  else a.push(['🌌','Параллельная вселенная',diff[bl]<0?`${N(rb)} и ${N(bl)}`:N(rb),`Если бы играли все со всеми, ${N(rb)} был бы ${ordM2(s.apRank[rb])}, а не ${ordM2(s.rank[rb])}.`+(diff[bl]<0?` А ${N(bl)} — ${ordM2(s.apRank[bl])} вместо ${ordGen(s.rank[bl])}. Календарь одних любит, других — не очень.`:' Календарь его прям не любит.'),'#stats']);
+  else a.push(['🌌','Параллельная вселенная',diff[bl]<0?`${BN(rb)} и ${BN(bl)}`:BN(rb),`Если бы играли все со всеми, ${BN(rb)} был бы ${ordM2(s.apRank[rb])}, а не ${ordM2(s.rank[rb])}.`+(diff[bl]<0?` А ${BN(bl)} — ${ordM2(s.apRank[bl])} вместо ${ordGen(s.rank[bl])}. Календарь одних любит, других — не очень.`:' Календарь его прям не любит.'),'#stats']);
   return a;
 }
 function horoBro(g,id){
   const s=S(g),gi=GI(g),h=g+1,od=oddsFor(h).find(o=>o.a===id||o.b===id);
   if(!od)return 'Звёзды молчат, брат: дальше туров нет. Отдыхай.';
   const opp=od.a===id?od.b:od.a,k=od.a===id?od.oa:od.ob,f=favOf(od),fav=f===id,st=s.streak[id],v=(id+g)%3;
-  if(gi.spoons.includes(id))return pick([`После ${och(gi.s[id])} звёзды советуют в зеркало до дедлайна не смотреть. ${N(opp)} уже руки потирает.`,`Сатурн в зоне скамейки, брат. Против ${NA(opp)} — только основа, никаких экспериментов.`,'Худший тур позади. Звёзды говорят, хуже не будет. Звёзды, правда, и не такое говорили.'],v);
-  if(gi.heroes.includes(id))return `${gi.s[id]} повторить — та ещё задача, но ${ND(opp)} об этом знать не обязательно. Кф ${fmtK(k)} — ${f===null?'50 на 50':fav?'букмекер за тебя':'букмекер в тебя не верит, докажи'}.`;
-  if(gi.robbed.includes(id))return `Вселенная должна тебе одну победу, брат. Счёт выставлен ${ND(opp)} (кф ${fmtK(k)}).`;
+  if(gi.spoons.includes(id))return pick([`После ${och(gi.s[id])} звёзды советуют в зеркало до дедлайна не смотреть. ${BN(opp)} уже руки потирает.`,`Сатурн в зоне скамейки, брат. Против ${BG(opp)} — только основа, никаких экспериментов.${WHO(opp)==='saga'?' И если Сага придёт смотреть матч в Арену — жди красную.':''}`,'Худший тур позади. Звёзды говорят, хуже не будет. Звёзды, правда, и не такое говорили.'],v);
+  if(gi.heroes.includes(id))return `${gi.s[id]} повторить — та ещё задача, но ${BD(opp)} об этом знать не обязательно. Кф ${fmtK(k)} — ${f===null?'50 на 50':fav?'букмекер за тебя':'букмекер в тебя не верит, докажи'}.`;
+  if(gi.robbed.includes(id))return `Вселенная должна тебе одну победу, брат. Счёт выставлен ${BD(opp)} (кф ${fmtK(k)}).`;
   if(gi.stole.includes(id))return 'Удача — твой лучший трансфер. Смотри не отдай её на вейверах.';
-  if(st.r==='L'&&st.k>=2)return `Чёрная полоса вот-вот закончится. Наверное. ${N(opp)} с этим не согласен.`;
-  if(st.r==='W'&&st.k>=3)return `${st.k} ${pl(st.k,'победа','победы','побед')} подряд — Юпитер в зените. Только не сглазь матч с ${NI(opp)}.`;
+  if(st.r==='L'&&st.k>=2)return `Чёрная полоса вот-вот закончится. Наверное. ${BN(opp)} с этим не согласен.`;
+  if(st.r==='W'&&st.k>=3)return `${st.k} ${pl(st.k,'победа','победы','побед')} подряд — Юпитер в зените. Только не сглазь матч с ${BI(opp)}.`;
   if(s.sq.alive.includes(id)){const j=s.sq.alive.indexOf(id)%3;return pick([`Ты ещё в «Кальмаре». Набери выше среднего — и ${fmtT(s.sq.cur.pot)} всё ближе.`,`Луна в зоне Squid Game: из ${s.sq.alive.length} выживших банк заберёт один. Почему не ты, брат?`,`Звёзды видят розовых охранников за спиной. Держись выше среднего — и ${fmtT(s.sq.cur.pot)} твои.`],j);}
   if(f===null)return `50 на 50 (кф ${fmtK(k)}). Звёзды советуют до финального свистка в чате не выступать.`;
   if(!fav)return `Звёзды записали тебя в андердоги (кф ${fmtK(k)}). Пусть недооценивают, брат.`;
-  return pick([`Марс в зоне вратаря. Против ${NA(opp)} — только атака, брат.`,`Луна за фаворитов (кф ${fmtK(k)}). Главное — вейверы не проспи.`,`Звёзды за тебя, ${N(opp)} — против. Решат дифференциалы.`],v);
+  const tail=WHO(opp)==='saga'?' И если Сага придёт смотреть матч в Арену — жди красную.':WHO(id)==='ilyas'?' Главное — трансферы не забудь.':'';
+  return pick([`Марс в зоне вратаря. Против ${BG(opp)} — только атака, брат.`,`Луна за фаворитов (кф ${fmtK(k)}). Главное — вейверы не проспи.`,`Звёзды за тебя, ${BN(opp)} — против. Решат дифференциалы.`],v)+tail;
 }
 function tagBro(gi,m){
   const w=winnerOf(m),l=w===m.e1?m.e2:w===m.e2?m.e1:null;
   if(!w)return ['МИРОМ','cool','поделили по-братски'];
-  if(l===gi.leaderBefore)return ['КОРОЛЯ УРОНИЛИ','hot',`${N(l)} был первым перед туром`];
+  if(l===gi.leaderBefore)return ['КОРОЛЯ УРОНИЛИ','hot',`${BN(l)} был первым перед туром`];
   if(gi.robbed.includes(l))return ['ОБНЕСЛИ','hot',`${och(gi.s[l])} — ${ordM(gi.order.indexOf(l)+1)} результат тура`];
   if(gi.stole.includes(w))return ['ВЫИГРАЛ НА ЧИЛЛЕ','cool',`среднее тура — ${dec(gi.avg)}`];
   if(gi.margin(m)<=3)return ['НА ТОНЕНЬКОГО','cool',`разница ${och(gi.margin(m))}`];
@@ -914,7 +1089,6 @@ function factsFor(g){
 }
 
 /* =========================================================== UI pieces */
-const SIGNS='♈♉♊♋♌♍♎♏';
 const formChips=(f,n)=>{const x=f.slice(-n);return `<span class="frm" aria-label="Последние ${x.length}: ${x.map(r=>RES_FULL[r]).join(', ')}">${x.map(r=>`<i class="f${r}" aria-hidden="true">${RES_RU[r]}</i>`).join('')}</span>`;};
 const mvHtml=m=>m>0?`<i class="up" title="Поднялся на ${m}">▲${m}</i>`:m<0?`<i class="dn" title="Опустился на ${-m}">▼${-m}</i>`:'<i class="eq" aria-hidden="true">–</i>';
 const secH=(t,more,href,tag)=>`<div class="sec-h"><${tag||'h2'}>${t}</${tag||'h2'}>${more?(href?`<a class="more" href="${href}">${more}</a>`:`<span class="aside">${more}</span>`):''}</div>`;
@@ -1005,7 +1179,7 @@ function kassaBrief(s,g){
   const top=IDS.slice().sort((a,b)=>s.kassa[b]-s.kassa[a]).slice(0,3),mx=Math.max(1,s.kassa[top[0]]);
   const gl=GI(g).ms.filter(m=>winnerOf(m)!==null).length;
   return `<div class="k-total">🐷 ${fmtT(s.kTotal)}</div>
-  <p class="brief-txt" style="margin:6px 0 4px">+${fmtT(gl*500)} за тур ${g}. Почётный спонсор лиги — <b>${esc(N(top[0]))}</b> 🫡${BRO()?` Занёс ${fmtT(s.kassa[top[0]])} и даже чек не попросил.`:''}</p>
+  <p class="brief-txt" style="margin:6px 0 4px">+${fmtT(gl*500)} за тур ${g}. Почётный спонсор лиги — <b>${esc(BRO()?BN(top[0]):N(top[0]))}</b> 🫡${BRO()?(WHO(top[0])==='kazeken'?` Главный вкладчик собственного банка: занёс ${fmtT(s.kassa[top[0]])} и сам себе выдал чек.`:` Занёс ${fmtT(s.kassa[top[0]])} и даже чек не попросил.`):''}</p>
   ${top.map(id=>`<div class="kb"><span>${esc(N(id))}</span><i style="width:${s.kassa[id]/mx*100}%"></i><b>${fmtT(s.kassa[id])}</b></div>`).join('')}`;
 }
 
@@ -1070,18 +1244,19 @@ function pageHome(g){
     </div>
   </section>`;
   if(os.length){
-    const defH=me||s.table[0].id;
+    const defH=me||s.table[0].id,bet=betOpen(h),myP=me?slipPicks(slipOf(h,me)):[];
     const played=os.filter(o=>o.played).length,aside=played===os.length?'прогнозы и как всё было на самом деле':played||(cd&&cd.live===h)?`тур идёт · сыграно ${played} из ${os.length}`:cd&&cd.gw===h?`дедлайн — ${cd.when}`:'спорьте в чате';
     html+=`<section class="sec s-later">${secH(`Перед туром ${h}`,aside)}
     <div class="pre-grid">
-      <div class="ad"><div class="adh">Бумеранг<em>Бет</em></div><div class="ads">Ставки принимаются только подколами в чате. Тур ${h}.</div>
+      <div class="ad"><div class="adh">Бумеранг<em>Бет</em></div><div class="ads">${bet?`Линия на тур ${h} открыта до дедлайна. Ставят все.`:`Тур ${h}. Ставки — подколами в чате и купонами здесь.`}</div>
         <table class="odds"><thead><tr><th>Матч</th><th>П1</th><th>П2</th></tr></thead><tbody>
         ${os.map(o=>{const w=o.played?winnerOf(o.m):undefined;
           return `<tr><td>${esc(N(o.a))} — ${esc(N(o.b))}${P&&o.m===P.o.m?'<span class="motr">МАТЧ ТУРА</span>':''}${o.played?`<span class="res">итог ${o.m.p1}:${o.m.p2}${w===null?' — ничья':favOf(o)===null?' — равный матч':(w===favOf(o)?' — фаворит не подвёл':' — сенсация!')}</span>`:''}</td>
-          <td class="k${o.oa<o.ob?' fav':''}">${fmtK(o.oa)}</td><td class="k${o.ob<o.oa?' fav':''}">${fmtK(o.ob)}</td></tr>`;}).join('')}
+          ${[[o.a,o.oa,o.oa<o.ob],[o.b,o.ob,o.ob<o.oa]].map(([pid,k,fv])=>`<td class="k${fv?' fav':''}">${bet&&me?`<button class="betk" data-bet="${h}:${pid}" aria-pressed="${myP.includes(pid)}" aria-label="Ставка на ${esc(NA(pid))}, кф ${fmtK(k)}">${fmtK(k)}</button>`:myP.includes(pid)?`<span class="betk on">${fmtK(k)}</span>`:fmtK(k)}</td>`).join('')}</tr>`;}).join('')}
         </tbody></table>
-        ${P?`<p class="paul">🐙 Осьминог Пауль ставит на <b>${esc(NA(P.pick))}</b> в матче тура.${P.o.played?(winnerOf(P.o.m)===null?(BRO()?' <b>Вышла ничья — Пауль мимо.</b>':' <b>Вышла ничья — ставка не сыграла.</b>'):winnerOf(P.o.m)===P.pick?(BRO()?' <b>И угадал, красавчик.</b>':' <b>И угадал.</b>'):(BRO()?' <b>И мимо, брат.</b>':' <b>И промахнулся.</b>')):' '+(gi.spoons.includes(P.pick)?(BRO()?`Пауль, брат, ты его ${och(gi.s[P.pick])} вообще видел?`:`Пауль, правда, видел ${och(gi.s[P.pick])} ${NA(P.pick)} в прошлом туре.`):(BRO()?'Пауль шарит. Обычно.':'Пауль редко ошибается. Иногда.'))}
+        ${P?`<p class="paul">🐙 Осьминог Пауль ставит на <b>${esc(BRO()?BA(P.pick):NA(P.pick))}</b> в матче тура${BRO()?' против '+esc(BG(P.pick===P.o.a?P.o.b:P.o.a)):''}.${P.o.played?(winnerOf(P.o.m)===null?(BRO()?' <b>Вышла ничья — Пауль мимо.</b>':' <b>Вышла ничья — ставка не сыграла.</b>'):winnerOf(P.o.m)===P.pick?(BRO()?' <b>И угадал, красавчик.</b>':' <b>И угадал.</b>'):(BRO()?' <b>И мимо, брат.</b>':' <b>И промахнулся.</b>')):' '+(gi.spoons.includes(P.pick)?(BRO()?`Пауль, брат, ты его ${och(gi.s[P.pick])} вообще видел?${(()=>{const u=P.pick===P.o.a?P.o.b:P.o.a;return WHO(u)==='saga'?' Тем более Сага — андердог, а значит, опять выиграет в одно очко.':'';})()}`:`Пауль, правда, видел ${och(gi.s[P.pick])} ${NA(P.pick)} в прошлом туре.`):(BRO()?'Пауль шарит. Обычно.':'Пауль редко ошибается. Иногда.'))}
           ${pr.n?`<span class="rec">Пауль в сезоне: ${pr.hit} из ${pr.n} · фавориты БумерангБета: ${pr.favHit} из ${pr.favN} · ничьи не в счёт</span>`:''}</p>`:''}
+        <div class="bet" id="bet">${betHtml(h)}</div>
       </div>
       <div class="horo-box"><h3>Гороскоп на тур ${h}</h3>
         <div class="chips" role="group" aria-label="Чей гороскоп показать">${s.table.map(r=>`<button class="chip" data-horo="${r.id}" aria-pressed="${r.id===defH}"><span class="dot" style="--c:${COL[r.id]}"></span>${esc(N(r.id))}</button>`).join('')}<button class="chip" data-horo="all" aria-pressed="false">Все прогнозы</button></div>
@@ -1096,7 +1271,7 @@ function pageHome(g){
 }
 function horoHtml(g,ids){
   const s=S(g);
-  return ids.map(id=>`<div class="hz"><span class="hs" aria-hidden="true">${SIGNS[s.rank[id]-1]||'✦'}</span><div><b>${esc(N(id))}</b><p>${esc(horo(g,id))}</p></div></div>`).join('');
+  return ids.map(id=>{const z=Z(id);return `<div class="hz"><span class="hs" aria-hidden="true">${z?z.g:'✦'}</span><div><b>${esc(N(id))}</b> <span class="zn">${z?z.n:'знак пока неизвестен'}</span><p>${esc(horo(g,id))}</p></div></div>`;}).join('');
 }
 
 function pageTable(g){
@@ -1312,6 +1487,7 @@ const TITLES={table:'Таблица',players:'Игроки',h2h:'Очная ст
 function render(){
   if(AI_OFF){const g=+location.hash.split('/')[1];$('#main').innerHTML=`<pre id="facts">${esc(JSON.stringify(byGw[g]?factsFor(g):null))}</pre>`;return;}
   if(!LATEST){$('#me-sel').innerHTML=`<option value="">— не выбрано —</option>`+IDS.map(id=>`<option value="${id}"${id===me?' selected':''}>${esc(N(id))}</option>`).join('');$('#main').innerHTML=pagePreseason();$('#cd-top').innerHTML=cdHtml();$('#edition').textContent='Ежетурное издание драфт-лиги · нулевой выпуск';$('#tick').innerHTML='';return;}
+  if(/^#bet\//.test(location.hash))takeSlip();
   let {r,a,b}=parse();let html,g=LATEST;
   if(!['','issue','table','players','h2h','games','stats'].includes(r))r='';
   let navKey=r;
@@ -1355,7 +1531,9 @@ function share(hash,text){
 }
 function setMe(v){me=E[+v]?+v:null;LS.set('me',me);render();if(me)toast('Готово: газета знает, кто вы');}
 document.addEventListener('click',e=>{
-  const t=e.target.closest('[data-share],[data-horo],[data-bump],[data-tick],[data-setme],[data-skip],[data-pickme],[data-voice]');if(!t)return;
+  const t=e.target.closest('[data-share],[data-horo],[data-bump],[data-tick],[data-setme],[data-skip],[data-pickme],[data-voice],[data-bet],[data-betshare]');if(!t)return;
+  if(t.dataset.bet){const [h,pid]=t.dataset.bet.split(':').map(Number);setPick(h,pid);const y=window.scrollY;render();window.scrollTo(0,y);return;}
+  if(t.dataset.betshare){const h=+t.dataset.betshare,sl=slipOf(h,me);if(sl)share(`#bet/${h}/${me}/${sl.p}/${sl.t.toString(36)}`,betShareText(h));return;}
   if(t.dataset.voice){if(t.dataset.voice!==VOICE)setVoice(t.dataset.voice);return;}
   if(t.dataset.skip!==undefined){e.preventDefault();$('#main').focus();}
   else if(t.dataset.pickme!==undefined){const sel=$('#me-sel');sel.scrollIntoView({block:'center'});sel.focus();if(sel.showPicker)try{sel.showPicker();}catch(x){}}
