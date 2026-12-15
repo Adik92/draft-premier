@@ -148,10 +148,40 @@ def check(ans, f):
             probs.append(f"{v}.report: нужно ровно 2 абзаца")
         else:
             parts += [need(f"report[{i}]", 120, 900, p) for i, p in enumerate(rep)]
-        if not isinstance(aw, list) or len(aw) != n_aw:
+        if isinstance(aw, list) and aw and all(isinstance(a, dict) for a in aw):
+            # hand-written award set: own titles, 3–5 of them
+            if not 3 <= len(aw) <= 5:
+                probs.append(f"{v}.awards: нужно 3–5 наград")
+            for i, a in enumerate(aw):
+                parts += [need(f"awards[{i}].title", 3, 40, a.get("title")),
+                          need(f"awards[{i}].who", 2, 60, a.get("who")),
+                          need(f"awards[{i}].text", 10, 300, a.get("text"))]
+        elif not isinstance(aw, list) or len(aw) != n_aw:
             probs.append(f"{v}.awards: нужно ровно {n_aw} подписей")
         else:
             parts += [need(f"awards[{i}]", 10, 300, a) for i, a in enumerate(aw)]
+        # optional extra spots of the issue page; each, when present, obeys the same rules
+        for key, lo, hi in (("rubric", 3, 60), ("heroTag", 3, 40), ("caption", 10, 160), ("by", 5, 80),
+                            ("quoteBy", 3, 40), ("squid", 20, 400), ("kassa", 20, 400), ("ad", 10, 140),
+                            ("paul", 20, 300), ("paulAfter", 20, 300)):
+            if key in t:
+                parts.append(need(key, lo, hi))
+        if "tags" in t:
+            tg = t["tags"]
+            if not isinstance(tg, list) or len(tg) != len(f["matches"]):
+                probs.append(f"{v}.tags: нужно ровно {len(f['matches'])} ярлыков, по порядку матчей")
+            else:
+                for i, x in enumerate(tg):
+                    x = x if isinstance(x, dict) else {}
+                    if x.get("label"):
+                        parts.append(need(f"tags[{i}].label", 3, 26, x.get("label")))
+                    parts.append(need(f"tags[{i}].note", 3, 90, x.get("note")))
+        if "horo" in t:
+            hz = t["horo"] if isinstance(t["horo"], dict) else {}
+            missing = set(f["names"]) - set(hz)
+            if missing:
+                probs.append(f"{v}.horo: нет гороскопа для {', '.join(sorted(missing))}")
+            parts += [need(f"horo[{k}]", 20, 320, x) for k, x in hz.items()]
         text = " ".join(parts)
         extra = numbers(text) - allowed
         if extra:

@@ -54,6 +54,13 @@ https://aistudio.google.com — в секрете репозитория `GEMINI
 мата. Готовые тексты лежат в `texts.json` и попадают в `DATA.texts`; если
 текста нет или он не прошёл проверку — выпуск выходит с шаблонными текстами.
 Дописать архив: Actions → Refresh results → Run workflow → `ai_max = 13`.
+Тексты можно писать и вручную (так делаются выпуски с 14-го): в `texts.json`
+для тура и голоса, кроме `head/dek/report/quote`, есть необязательные поля на
+каждое место выпуска — `rubric`, `heroTag`, `caption`, `by`, `quoteBy`,
+`awards` (свои награды: `{icon,title,who,text,href}`), `tags` (ярлык и
+пояснение к каждому матчу), `squid`, `kassa`, `ad`, `paul`/`paulAfter` и
+`horo` (гороскоп на следующий тур по имени). Чего нет — показывается шаблон.
+`ai_texts.check` проверяет и эти поля.
 
 Данные лежат в одном блоке `const DATA = {...}` внутри
 `<script id="data-block">`; вся логика рендера — в следующем `<script>`.
