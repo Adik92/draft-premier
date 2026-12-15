@@ -272,6 +272,10 @@ a.fc:hover{transform:translateY(-3px)}
 .fc-at{display:grid;grid-template-columns:1fr 1fr;gap:3px 10px}
 .ca{display:flex;gap:5px;align-items:baseline;font-size:11px}
 .ca b{font-family:var(--num);font-weight:800;font-size:14px}.ca span{opacity:.8;font-weight:600}
+.fc-d{font-style:normal;font-weight:800;letter-spacing:0;margin-left:3px}
+.fc-d.up{color:#1f9d4c}.fc-d.dn{color:#d6303f}.fc-d.eq{opacity:.7}
+.fc-if .fc-d.up{color:#7dff9a}
+.fc-ovr small.fc-sub{margin-top:2px;opacity:.75;letter-spacing:.5px}
 .fc-big{width:200px}.fc-big .fc-ovr{font-size:42px}.fc-big .fc-av{width:74px;height:74px;font-size:28px}
 
 /* ---------- archive ---------- */
@@ -1138,13 +1142,20 @@ const formChips=(f,n)=>{const x=f.slice(-n);return `<span class="frm" aria-label
 const mvHtml=m=>m>0?`<i class="up" title="Поднялся на ${m}">▲${m}</i>`:m<0?`<i class="dn" title="Опустился на ${-m}">▼${-m}</i>`:'<i class="eq" aria-hidden="true">–</i>';
 const secH=(t,more,href,tag)=>`<div class="sec-h"><${tag||'h2'}>${t}</${tag||'h2'}>${more?(href?`<a class="more" href="${href}">${more}</a>`:`<span class="aside">${more}</span>`):''}</div>`;
 
+/* «Карточка формы» игрока тура (как в FIFA): сезонный рейтинг + бонус за тур.
+   Бонус = (очки игрока − средний балл тура) / 2.5, от 3 до 12; рейтинг и показатели не выше 99. */
+function ifBonus(g,id){const gi=GI(g);return Math.max(3,Math.min(12,Math.round((gi.s[id]-gi.avg)/2.5)));}
+/* изменение сезонного рейтинга к прошлому туру */
+function ovrDelta(s,id){const P=s.prev;return P&&P.cards[id]?s.cards[id].ovr-P.cards[id].ovr:null;}
+const dHtml=d=>d===null?'':d>0?`<i class="fc-d up" title="+${d} к прошлому туру">▲${d}</i>`:d<0?`<i class="fc-d dn" title="${d} к прошлому туру">▼${-d}</i>`:`<i class="fc-d eq" title="как в прошлом туре">=</i>`;
 function card(s,id,o){
   o=o||{};const c=s.cards[id],rk=s.rank[id],tier=o.inform?'if':rk<=3?'gold':rk<=6?'silver':'bronze';
-  const at=Object.keys(c.at).map(k=>`<div class="ca"><b>${c.at[k]}</b><span>${k}</span></div>`).join('');
+  const bn=o.inform?ifBonus(s.g,id):0,ovr=Math.min(99,c.ovr+bn);
+  const at=Object.keys(c.at).map(k=>`<div class="ca"><b>${Math.min(99,c.at[k]+bn)}</b><span>${k}</span></div>`).join('');
   const tag=o.static?'div':'a',href=o.static?'':` href="#players/${id}"`,tw=(twinsOf(s)[id]||{}).t;
-  return `<${tag} class="fc fc-${tier}${o.big?' fc-big':''}"${href} aria-label="Карточка: ${esc(N(id))}, рейтинг ${c.ovr}, ${rk}-е место">
+  return `<${tag} class="fc fc-${tier}${o.big?' fc-big':''}"${href} aria-label="Карточка: ${esc(N(id))}, рейтинг ${ovr}${bn?` (сезон ${c.ovr}, +${bn} за тур)`:''}, ${rk}-е место">
     ${o.inform?`<div class="fc-cap">${o.cap?esc(o.cap.replace(/^⭐\s*/,'')):`Игрок тура · ${och(o.score)}`}</div>`:''}
-    <div class="fc-top"><div class="fc-ovr">${c.ovr}<small>рейтинг</small></div><div class="fc-ph" style="--c:${COL[id]}">${tw?imgTag(tw.code):''}<span class="fc-ini">${esc(INIT(id))}</span></div></div>
+    <div class="fc-top"><div class="fc-ovr">${ovr}${bn?`<small>форма тура</small><small class="fc-sub">сезон ${c.ovr} · +${bn}</small>`:`<small>рейтинг ${dHtml(ovrDelta(s,id))}</small>`}</div><div class="fc-ph" style="--c:${COL[id]}">${tw?imgTag(tw.code):''}<span class="fc-ini">${esc(INIT(id))}</span></div></div>
     <div class="fc-nm">${esc(N(id))}</div><div class="fc-tm">${esc(TEAM(id))} · ${rk}-е место</div>${tw?`<div class="fc-star" title="Двойник тура (по форме последних ${FORM_N} туров): ${esc(tw.ru)}">двойник тура · ${esc(tw.short||tw.ru)}</div>`:''}
     <div class="fc-at">${at}</div></${tag}>`;
 }
@@ -1359,7 +1370,7 @@ function bumpSvg(){
 
 function pagePlayers(id){
   const s=S(LATEST);
-  if(!id||!E[id])return `<section class="issue"><div class="rubric">Картотека редакции</div><h1>Все ${IDS.length}</h1><p class="dek">Рейтинг считается относительно соперников по лиге: по каждому из шести показателей лучший получает 95, худший — 58. На карточке — двойник тура: звезда АПЛ, на которую менеджер больше всего похож по форме последних ${FORM_N} туров — сильной (или слабой) стороне; у каждого свой, и каждую неделю он может смениться. Нажмите на карточку — откроется досье.</p></section>
+  if(!id||!E[id])return `<section class="issue"><div class="rubric">Картотека редакции</div><h1>Все ${IDS.length}</h1><p class="dek">Рейтинг считается относительно соперников по лиге: по каждому из шести показателей лучший получает 95, худший — 58. На карточке — двойник тура: звезда АПЛ, на которую менеджер больше всего похож по форме последних ${FORM_N} туров — сильной (или слабой) стороне; у каждого свой, и каждую неделю он может смениться. Стрелка у рейтинга — изменение за последний тур; у игрока тура в выпуске — «карточка формы» с бонусом за тур. Нажмите на карточку — откроется досье.</p></section>
   <section class="sec"><div class="album">${s.table.map(r=>card(s,r.id)).join('')}</div>
   <div class="legend">${Object.keys(ATTR).map(k=>`<div><span><b>${k}</b></span><span>${ATTR[k]}</span></div>`).join('')}</div></section>
   <section class="sec">${secH('Очная ставка')}<p class="brief-txt">Сравните любых двух: личные встречи, атрибуты и вердикт редакции.</p><p style="margin-top:12px"><a class="pill-btn" href="#h2h/${me||s.table[0].id}/${s.table.find(r=>r.id!==(me||s.table[0].id)).id}">Открыть очную ставку →</a></p></section>`;
