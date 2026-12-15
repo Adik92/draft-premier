@@ -189,6 +189,33 @@ def check(ans, f):
         bad = BANNED.findall(text)
         if bad:
             probs.append(f"{v}: запрещённые слова: {', '.join(sorted(set(bad)))}")
+    if isinstance(ans, dict) and "twins" in ans:
+        probs += check_twins(ans["twins"], f, allowed)
+    return probs
+
+
+def check_twins(tw, f, allowed):
+    """Hand-picked twins: {name: {star, paper, bro}}; stars from the pool, each used once."""
+    probs, pool = [], {x for v in f.get("twinPool", {}).values() for x in v}
+    if not isinstance(tw, dict):
+        return ["twins: нужен словарь {имя: {star, paper, bro}}"]
+    stars = [x.get("star") for x in tw.values() if isinstance(x, dict)]
+    if len(stars) != len(set(stars)):
+        probs.append("twins: одна звезда у двоих")
+    for name, x in tw.items():
+        if name not in f["names"] or not isinstance(x, dict) or x.get("star") not in pool:
+            probs.append(f"twins[{name}]: неизвестный менеджер или звезда не из пула")
+            continue
+        for v in ("paper", "bro"):
+            note = x.get(v, "")
+            if not isinstance(note, str) or not 10 <= len(note.strip()) <= 220:
+                probs.append(f"twins[{name}].{v}: нужна подпись 10–220 символов")
+                continue
+            extra = numbers(note) - allowed
+            if extra:
+                probs.append(f"twins[{name}].{v}: числа не из фактов: {', '.join(sorted(extra))}")
+            if BANNED.search(note):
+                probs.append(f"twins[{name}].{v}: запрещённые слова")
     return probs
 
 
