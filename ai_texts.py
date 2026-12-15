@@ -182,7 +182,7 @@ def check(ans, f):
             if missing:
                 probs.append(f"{v}.horo: нет гороскопа для {', '.join(sorted(missing))}")
             parts += [need(f"horo[{k}]", 20, 320, x) for k, x in hz.items()]
-        text = " ".join(parts)
+        text = " | ".join(parts)
         extra = numbers(text) - allowed
         if extra:
             probs.append(f"{v}: числа не из фактов: {', '.join(sorted(extra))}")
