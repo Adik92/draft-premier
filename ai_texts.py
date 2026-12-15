@@ -202,6 +202,13 @@ def check_twins(tw, f, allowed):
     stars = [x.get("star") for x in tw.values() if isinstance(x, dict)]
     if len(stars) != len(set(stars)):
         probs.append("twins: одна звезда у двоих")
+    lvl, rt = f.get("starLevel", {}), f.get("ratings", {})
+    picked = {n: x.get("star") for n, x in tw.items() if isinstance(x, dict) and x.get("star") in lvl}
+    for a in picked:
+        for b in picked:
+            # a clearly stronger card (by 8+) must not get a weaker star
+            if rt.get(a, 0) - rt.get(b, 0) >= 8 and lvl[picked[a]] < lvl[picked[b]]:
+                probs.append(f"twins: у {a} (рейтинг {rt[a]}) звезда слабее, чем у {b} ({rt[b]})")
     for name, x in tw.items():
         if name not in f["names"] or not isinstance(x, dict) or x.get("star") not in pool:
             probs.append(f"twins[{name}]: неизвестный менеджер или звезда не из пула")
