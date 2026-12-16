@@ -103,3 +103,18 @@ Workflow [`.github/workflows/refresh.yml`](.github/workflows/refresh.yml)
 
 - старый дашборд — https://adik92.github.io/draft-premier/
 - газета — https://adik92.github.io/draft-premier/gazeta/
+
+## До и после редрафта
+
+`refresh.py` stores every manager's 15 players for each finished round, with each player's FPL points, in `DATA.lineups`:
+- `xi[gw][entry] = [[element, points, played]]`, where `played` = 1 if the player counted after automatic subs;
+- `pl[element] = [name, position, club]`.
+
+Finished rounds are cached in the page itself, so each hourly run re-reads only the two latest rounds.
+
+Redraft rounds are listed in the `REDRAFT` constant in `gazeta/index.html` (now `[13, 27]`). From a redraft round on, each issue gets the «До и после редрафта» section. It compares:
+- points per round before and after the redraft;
+- the best players lost at the redraft, who owns them now and how much they have scored there;
+- who carries the team now.
+
+Each player's profile page shows the same card. The issue can carry a hand-written lead in `texts[gw][paper|bro].redraft`. The numbers for it come from `facts.redraftCompare`.

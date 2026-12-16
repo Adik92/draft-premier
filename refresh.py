@@ -96,6 +96,61 @@ def twins(boot):
     return out
 
 
+def old_data():
+    """DATA already embedded in the gazeta page (used as a cache between runs)."""
+    try:
+        with open(HTML_FILES[-1], encoding="utf-8") as f:
+            m = DATA_RE.search(f.read())
+        return json.loads(m.group(1)) if m else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def lineups(entries, gws, old):
+    """Squads of every manager per finished round, with each player's FPL points.
+
+    {"xi": {gw: {league_entry_id: [[element, points, played], ...15]}},
+     "pl": {element: [web_name, position 1-4, team short name]}}
+    played = 1 if the player counted for the team (starting XI after automatic subs).
+    Finished rounds are cached in the page; only the two latest are re-read
+    (bonus points can still change), so the hourly run stays light.
+    """
+    prev = (old or {}).get("lineups") or {}
+    xi = {str(g): v for g, v in (prev.get("xi") or {}).items()}
+    pl = dict(prev.get("pl") or {})
+    fresh = set(map(str, gws[-2:]))
+    todo = [g for g in gws if str(g) not in xi or str(g) in fresh
+            or len(xi[str(g)]) != len(entries)]
+    try:
+        boot = fetch(f"{BASE}/bootstrap-static") if todo else None
+        teams = {t["id"]: t["short_name"] for t in boot["teams"]} if boot else {}
+        els = {e["id"]: e for e in boot["elements"]} if boot else {}
+        for g in todo:
+            live = fetch(f"{BASE}/event/{g}/live")["elements"]
+            pts = {int(k): v["stats"]["total_points"] for k, v in live.items()}
+            row = {}
+            for e in entries:
+                p = fetch(f"{BASE}/entry/{e['entry_id']}/event/{g}")
+                ids = [x["element"] for x in sorted(p["picks"], key=lambda x: x["position"])]
+                on = set(ids[:11])
+                for sub in p.get("subs") or []:
+                    on.discard(sub["element_out"])
+                    on.add(sub["element_in"])
+                row[str(e["id"])] = [[i, pts.get(i, 0), int(i in on)] for i in ids]
+                for i in ids:
+                    if i in els:
+                        el = els[i]
+                        pl[str(i)] = [el["web_name"], el["element_type"], teams.get(el["team"], "")]
+            xi[str(g)] = row
+    except Exception as exc:  # squads are a bonus section; results must still update
+        print(f"warning: lineups unavailable: {exc}")
+        if not xi:
+            return None
+    used = {str(x[0]) for r in xi.values() for t in r.values() for x in t}
+    return {"xi": dict(sorted(xi.items(), key=lambda kv: int(kv[0]))),
+            "pl": {k: v for k, v in pl.items() if k in used}}
+
+
 def players_block():
     """Lookalikes and the next deadline; the dashboard works without either."""
     try:
@@ -149,6 +204,7 @@ def build_data():
         "twins": tw,
         "totalMatches": len(d["matches"]),
         "finishedGWs": sorted({m["event"] for m in fin}),
+        "lineups": lineups(entries, sorted({m["event"] for m in fin}), old_data()),
     }
 
 

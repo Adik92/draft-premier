@@ -163,7 +163,7 @@ def check(ans, f):
         # optional extra spots of the issue page; each, when present, obeys the same rules
         for key, lo, hi in (("rubric", 3, 60), ("heroTag", 3, 40), ("caption", 10, 160), ("by", 5, 80),
                             ("quoteBy", 3, 40), ("squid", 20, 400), ("kassa", 20, 400), ("ad", 10, 140),
-                            ("paul", 20, 300), ("paulAfter", 20, 300)):
+                            ("paul", 20, 300), ("paulAfter", 20, 300), ("redraft", 30, 400)):
             if key in t:
                 parts.append(need(key, lo, hi))
         if "tags" in t:
