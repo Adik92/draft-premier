@@ -118,3 +118,16 @@ Redraft rounds are listed in the `REDRAFT` constant in `gazeta/index.html` (now 
 - who carries the team now.
 
 Each player's profile page shows the same card. The issue can carry a hand-written lead in `texts[gw][paper|bro].redraft`. The numbers for it come from `facts.redraftCompare`.
+
+## «Если бы…» в Squid Game
+
+For every round of every Squid Game, the page tries other scores for one player at a time, from 0 to the season maximum + 10, with everyone else's score unchanged. It keeps only higher scores, at most 25 points above the real one. It looks for scores that would change the result of the round:
+- the game ends at once, or the bank goes to someone else;
+- a final continues;
+- the player stays in the game;
+- the player's higher score knocks out rivals.
+
+Up to two scenarios per round are shown, as score ranges (for example «от 26 до 39»):
+- in a box under each game tree on `#games/squid`;
+- as one line in the issue's Squid brief;
+- in `facts.squidWhatIf`.

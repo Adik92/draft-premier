@@ -139,6 +139,9 @@ a.bm:hover .bn{text-decoration:underline}
 .hero-m{display:none}
 
 /* ---------- awards ---------- */
+.whatif{margin-top:12px;padding:10px 14px;border-left:3px solid var(--accent,#c0392b);background:var(--sheet)}
+.whatif h4{margin:0 0 6px;font-size:14px}.whatif ul{margin:0;padding-left:18px}.whatif li{margin:3px 0;font-size:14px}
+.whatif1{margin-top:8px;font-style:italic}
 .rdx{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
 .rd{background:var(--sheet);border:1px solid var(--rule);padding:12px 14px;font-size:14px}
 .rd.big{max-width:420px}
@@ -1138,7 +1141,7 @@ function factsFor(g){
     seasonRecord:{name:N(s.hi.id),points:s.hi.s,gw:s.hi.gw,setThisRound:s.hi.gw===g&&!!P&&P.hi.s<s.hi.s},
     robbed:gi.robbed.map(id=>({name:N(id),points:gi.s[id],placeInRound:gi.order.indexOf(id)+1,lostTo:N(gi.resOf(id).opp)})),
     stoleWin:gi.stole.map(id=>({name:N(id),points:gi.s[id],beat:N(gi.resOf(id).opp)})),
-    squid:sqr?{game:s.sq.games.indexOf(sqg)+1,bar:+sqr.avg.toFixed(1),eliminated:sqr.out.map(N),stillIn:sqr.safe.map(N),champion:sqr.champ?N(sqr.champ):null,pot:sqg.pot}:null,
+    squidWhatIf:wiFacts(g),squid:sqr?{game:s.sq.games.indexOf(sqg)+1,bar:+sqr.avg.toFixed(1),eliminated:sqr.out.map(N),stillIn:sqr.safe.map(N),champion:sqr.champ?N(sqr.champ):null,pot:sqg.pot}:null,
     kassa:{addedThisRound:gl*500,total:s.kTotal,topPayer:N(topK),topPaid:s.kassa[topK]},
     allPlay:IDS.filter(id=>diff[id]).map(id=>({name:N(id),realRank:s.rank[id],allVsAllRank:s.apRank[id]})),
     hero:{name:N(gi.hero),points:gi.s[gi.hero]},
@@ -1238,7 +1241,9 @@ function shortTable(s){
   return `<table class="tbl"><thead><tr><th>#</th><th>Менеджер</th><th class="num">Очки</th><th class="num hide-m">FPL</th><th>Форма</th></tr></thead><tbody>${rows}</tbody></table>
   <p class="note">Очки — 3 за победу, 1 за ничью. FPL — сумма набранных фэнтези-очков, решает при равенстве. Форма — последние 3, новый справа.</p>`;
 }
-function squidBrief(s,g){
+function squidBrief(s,g){const h=squidBrief0(s,g),G=s.sq.cur;if(!G)return h;const ri=G.rounds.findIndex(r=>r.gw===g),c=ri>=0&&whatIf(G,ri)[0];
+  return h+(c?`<p class="brief-txt whatif1">🔀 ${esc(wiText(c,G.rounds[ri]))}</p>`:'');}
+function squidBrief0(s,g){
   const sq=s.sq,G=sq.cur;if(!G)return '<p class="brief-txt">Игра начнётся после первого тура.</p>';
   const gn=sq.games.length,r=G.rounds[G.rounds.length-1],shapes='○△□';
   const pts=(id,gw)=>`<b class="sq-pts">${score[gw][id]}</b>`;
@@ -1511,6 +1516,66 @@ function pageH2H(a,b){
   <section class="sec">${secH('Все встречи')}${ms.length?`<ul class="mlist">${ms.slice().reverse().map(x=>`<li><span class="gw">Тур ${x.gw}</span><span>${esc(N(a))} — ${esc(N(b))}</span><span class="sc">${x.my}:${x.th}</span><span class="res-chip f${x.r}" aria-label="${RES_FULL[x.r]} ${esc(NA(a))}">${RES_RU[x.r]}</span></li>`).join('')}</ul>`:'<p class="empty">Встреч пока не было.</p>'}</section>`;
 }
 
+
+/* ===== «Если бы…» в Squid Game: какие очки одного игрока поменяли бы исход раунда ===== */
+const SMAX=Math.max(...GWS.flatMap(g=>IDS.map(id=>score[g][id]).filter(x=>x!==undefined)));
+function sqRound(sc){const ids=Object.keys(sc).map(Number),av=sum(ids.map(i=>sc[i]))/ids.length,surv=ids.filter(i=>sc[i]>=av);
+  return {av,surv,champ:surv.length<=1?(surv[0]??ids.slice().sort((a,b)=>sc[b]-sc[a])[0]):null};}
+const wiMemo={};
+function whatIf(G,ri){
+  const key=G.rounds[0].gw+':'+ri;if(key in wiMemo)return wiMemo[key];
+  const r=G.rounds[ri],arr=[...r.safe,...r.out,...(r.champ&&!r.safe.includes(r.champ)?[r.champ]:[])],gw=r.gw;
+  const potBefore=G.rounds.slice(0,ri).reduce((a,x)=>a+x.out.length*500,0);
+  const act={surv:arr.filter(i=>!r.out.includes(i)),champ:r.champ};
+  const sig=o=>o.champ?'c'+o.champ:'s'+o.surv.slice().sort().join(',');
+  const cands=[];
+  for(const i of arr){
+    const a=score[gw][i];let cur=null;
+    const flush=()=>{if(cur)cands.push(cur);cur=null;};
+    for(let v=0;v<=SMAX+10;v++){
+      if(v===a){flush();continue;}
+      const sc={};arr.forEach(j=>sc[j]=j===i?v:score[gw][j]);const o=sqRound(sc);
+      if(sig(o)===sig(act)){flush();continue;}
+      if(cur&&cur.sig===sig(o)&&cur.hi===v-1){cur.hi=v;continue;}
+      flush();cur={i,a,lo:v,hi:v,sig:sig(o),o,av:o.av};
+    }
+    flush();
+  }
+  const out=[];
+  for(const c of cands){
+    const up=c.lo>c.a,d=up?c.lo-c.a:c.a-c.hi;if(!up||d>25)continue; /* only «набрал бы больше» */
+    const o=c.o,wasOut=r.out.includes(c.i)&&!(r.champ===c.i),nowIn=o.champ?o.champ===c.i:o.surv.includes(c.i);
+    let kind,pr;
+    if(o.champ&&o.champ!==act.champ){kind='champ';pr=up?0:3;}
+    else if(!o.champ&&act.champ){kind='cont';pr=up?1:4;}
+    else if(wasOut&&nowIn){kind='save';pr=2;}
+    else if(up&&!o.champ){kind='knock';pr=5;}
+    else continue;
+    out.push({...c,d,up,kind,pr,gw,potAlt:potBefore+(o.champ?arr.length-1:arr.length-o.surv.length)*500});
+  }
+  out.sort((a,b)=>a.pr-b.pr||a.d-b.d);
+  const pick=[],seen=new Set();for(const c of out){if(seen.has(c.i))continue;pick.push(c);seen.add(c.i);if(pick.length===2)break;}
+  return wiMemo[key]=pick;
+}
+const listN=ids=>{const n=ids.map(N);return n.length<2?n.join(''):n.slice(0,-1).join(', ')+' и '+n[n.length-1];};
+function wiText(c,r){
+  const vt=c.lo===c.hi?`${c.lo}`:c.hi>=SMAX+10?`${c.lo} и больше`:c.lo===0?`не больше ${c.hi}`:`от ${c.lo} до ${c.hi}`;
+  const o=c.o,act=r.out,actSurv=[...r.safe,...(r.champ?[r.champ]:[])];
+  const bar=c.lo===c.hi?` (планка ${dec(c.av)})`:'';let res;
+  if(c.kind==='champ')res=(o.champ===c.i?`он сам забрал бы банк ${fmtT(c.potAlt)}`:`банк ${fmtT(c.potAlt)} забрал бы ${N(o.champ)}`)+(r.champ?'':` уже в туре ${c.gw}`);
+  else if(c.kind==='cont')res=`финал продолжился бы: дальше прошли бы ${listN(o.surv)}`;
+  else{const lost=actSurv.filter(j=>j!==c.i&&!o.surv.includes(j)),saved=act.filter(j=>j!==c.i&&o.surv.includes(j));
+    res=(c.kind==='save'?'он остался бы в игре':'')+(lost.length?`${c.kind==='save'?', а ':''}вылетел${lost.length>1?'и':''} бы ${listN(lost)}`:'')+(saved.length?`${c.kind==='save'||lost.length?', а ':''}спас${saved.length>1?'лись':'ся'} бы ${listN(saved)}`:'');}
+  return `Если бы ${N(c.i)} набрал ${vt} вместо ${c.a}${bar}, ${res}.`;
+}
+function wiBox(G){
+  const rows=G.rounds.map((r,ri)=>whatIf(G,ri).map(c=>`<li><b>Тур ${r.gw}.</b> ${esc(wiText(c,r))}</li>`).join('')).join('');
+  return rows?`<div class="whatif"><h4>🔀 Если бы…</h4><ul>${rows}</ul></div>`:'';
+}
+function wiFacts(g){
+  const s=S(g);for(const G of s.sq.games){const ri=G.rounds.findIndex(r=>r.gw===g);if(ri>=0)return whatIf(G,ri).map(c=>({player:N(c.i),actual:c.a,from:c.lo,to:c.hi>=SMAX+10?null:c.hi,text:wiText(c,G.rounds[ri])}));}
+  return [];
+}
 function squidTree(G,gi,collapsed){
   const R=G.rounds,n=R.length,starters=[...R[0].safe,...R[0].out,...(R[0].champ?[R[0].champ]:[])],info={};
   starters.forEach(id=>info[id]={elimAt:null,aliveTo:-1,champ:false,cells:{}});
@@ -1539,8 +1604,8 @@ function squidTree(G,gi,collapsed){
   nextCol.forEach(id=>{const[x,y]=pos[id+'|'+n];nd+=`<g class="sq-node next"><rect x="${x}" y="${y}" width="${NW}" height="${NH}" rx="5"/><text x="${x+NW/2}" y="${y+NH/2+4}" text-anchor="middle">${esc(N(id))} · ?</text></g>`;});
   const meta=`${n>1?`туры ${R[0].gw}–${R[n-1].gw}`:`тур ${R[0].gw}`} · банк ${fmtT(G.pot)} · ${champ?'победитель — '+esc(N(champ))+' 🏆':'идёт'}`;
   const svg=`<div class="chart-wrap"><svg class="sq-tree" viewBox="0 0 ${W} ${Ht}" width="${W}" height="${Ht}" role="img" aria-label="Игра ${gi+1}">${hd}${p}${nd}</svg></div>`;
-  if(collapsed)return `<details class="sq-old"><summary><b>Игра №${gi+1}</b><span>${meta}</span></summary>${svg}</details>`;
-  return `<div class="sq-game"><div class="sq-gh"><b>Игра №${gi+1}</b><span>${meta}</span></div>${svg}</div>`;
+  if(collapsed)return `<details class="sq-old"><summary><b>Игра №${gi+1}</b><span>${meta}</span></summary>${svg}${wiBox(G)}</details>`;
+  return `<div class="sq-game"><div class="sq-gh"><b>Игра №${gi+1}</b><span>${meta}</span></div>${svg}${wiBox(G)}</div>`;
 }
 function pageGames(anchor){
   const s=S(LATEST),sq=s.sq;
