@@ -139,6 +139,19 @@ a.bm:hover .bn{text-decoration:underline}
 .hero-m{display:none}
 
 /* ---------- awards ---------- */
+.wi-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.wi{margin:0;background:#fff;border:1px solid var(--rule);padding:10px 12px}
+.wi figcaption{font-size:13.5px;margin-bottom:6px;line-height:1.35}
+.wi-svg{width:100%;height:auto;display:block;color:var(--ink2)}
+.wi-t{font:700 11px var(--ui);fill:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.wi-ax{stroke:var(--rule);stroke-width:1.5}.wi-sep{stroke:var(--rule);stroke-dasharray:2 4}
+.wi-bar{stroke:var(--ink2);stroke-width:1.5;stroke-dasharray:4 3}.wi-bl{font:600 10px var(--ui);fill:var(--ink2)}
+.wi-d{stroke:#fff;stroke-width:1.5}.wi-d.pass{fill:var(--win)}.wi-d.out{fill:var(--loss)}.wi-d.champ{fill:var(--purple)}
+.wi-d.me{stroke:var(--ink);stroke-width:2}
+.wi-ghost{fill:none;stroke:var(--muted);stroke-dasharray:2 2}.wi-arr{stroke:var(--ink2);stroke-width:1.5;fill:none}
+.wi-l{font:600 10.5px var(--ui);paint-order:stroke;stroke:#fff;stroke-width:3px;stroke-linejoin:round}.wi-bl{paint-order:stroke;stroke:#fff;stroke-width:3px}.wi-l.pass{fill:var(--win)}.wi-l.out{fill:var(--loss)}.wi-l.champ{fill:var(--purple);font-weight:800}
+.box .wi-svg{margin-top:6px}
+@media (max-width:760px){.wi-grid{grid-template-columns:1fr}}
 .whatif{margin-top:12px;padding:10px 14px;border-left:3px solid var(--accent,#c0392b);background:var(--sheet)}
 .whatif h4{margin:0 0 6px;font-size:14px}.whatif ul{margin:0;padding-left:18px}.whatif li{margin:3px 0;font-size:14px}
 .whatif1{margin-top:8px;font-style:italic}
@@ -1242,7 +1255,7 @@ function shortTable(s){
   <p class="note">Очки — 3 за победу, 1 за ничью. FPL — сумма набранных фэнтези-очков, решает при равенстве. Форма — последние 3, новый справа.</p>`;
 }
 function squidBrief(s,g){const h=squidBrief0(s,g),G=s.sq.cur;if(!G)return h;const ri=G.rounds.findIndex(r=>r.gw===g),c=ri>=0&&whatIf(G,ri)[0];
-  return h+(c?`<p class="brief-txt whatif1">🔀 ${esc(wiText(c,G.rounds[ri]))}</p>`:'');}
+  return h+(c?`<p class="brief-txt whatif1">🔀 ${esc(wiText(c,G.rounds[ri]))}</p>${wiSvg(c,G.rounds[ri])}`:'');}
 function squidBrief0(s,g){
   const sq=s.sq,G=sq.cur;if(!G)return '<p class="brief-txt">Игра начнётся после первого тура.</p>';
   const gn=sq.games.length,r=G.rounds[G.rounds.length-1],shapes='○△□';
@@ -1568,9 +1581,31 @@ function wiText(c,r){
     res=(c.kind==='save'?'он остался бы в игре':'')+(lost.length?`${c.kind==='save'?', а ':''}вылетел${lost.length>1?'и':''} бы ${listN(lost)}`:'')+(saved.length?`${c.kind==='save'||lost.length?', а ':''}спас${saved.length>1?'лись':'ся'} бы ${listN(saved)}`:'');}
   return `Если бы ${N(c.i)} набрал ${vt} вместо ${c.a}${bar}, ${res}.`;
 }
+
+/* picture of one «если бы»: the real round on top, the alternative below, on one points axis */
+function wiSvg(c,r){
+  const arr=[...r.safe,...r.out,...(r.champ&&!r.safe.includes(r.champ)?[r.champ]:[])],gw=r.gw,v=c.lo;
+  const real={},alt={};arr.forEach(j=>{real[j]=score[gw][j];alt[j]=j===c.i?v:score[gw][j];});
+  const oR={av:r.avg,surv:arr.filter(j=>!r.out.includes(j)),champ:r.champ},oA=c.o;
+  const vals=[...Object.values(real),v,oR.av,oA.av],lo=Math.max(0,Math.floor(Math.min(...vals)/5)*5-5),hi=Math.ceil(Math.max(...vals)/5)*5+5;
+  const W=440,G=64,PR=14,X=x=>G+(x-lo)/(hi-lo)*(W-G-PR);
+  const st=(o,j)=>o.champ===j?'champ':o.champ?'out':o.surv.includes(j)?'pass':'out';
+  const lay=(sc,o)=>{const ends=[];return arr.slice().sort((a,b)=>sc[a]-sc[b]).map(j=>{const x=X(sc[j]),lab=(o.champ===j?'🏆 ':'')+N(j)+' '+sc[j],w=lab.length*5.9;
+    let lv=0;while(ends[lv]!==undefined&&ends[lv]>x-w/2-4)lv++;ends[lv]=x+w/2;return {j,x,lab,lv};});};
+  const row=(y0,sc,o,title,moved)=>{
+    const L=lay(sc,o),nl=Math.max(...L.map(z=>z.lv))+1,ly=y0+8+nl*12+8,h=ly-y0+26;
+    let g=`<text class="wi-t" x="4" y="${ly+4}">${title}</text><line class="wi-ax" x1="${G}" y1="${ly}" x2="${W-PR}" y2="${ly}"/>`;
+    const bx=X(o.av);g+=`<line class="wi-bar" x1="${bx}" y1="${y0+4}" x2="${bx}" y2="${ly+8}"/><text class="wi-bl" x="${bx}" y="${ly+19}" text-anchor="middle">планка ${dec(o.av)}</text>`;
+    if(moved){const x1=X(real[c.i]),x2=X(v);g+=`<circle class="wi-ghost" cx="${x1}" cy="${ly}" r="5"/><path class="wi-arr" d="M${x1+6} ${ly} L${x2-8} ${ly}" marker-end="url(#wiA)"/>`;}
+    L.forEach(({j,x,lab,lv})=>{const k=st(o,j);g+=`<circle class="wi-d ${k}${j===c.i&&moved?' me':''}" cx="${x}" cy="${ly}" r="5"/><text class="wi-l ${k}" x="${x}" y="${ly-10-lv*12}" text-anchor="middle">${esc(lab)}</text>`;});
+    return {g,h};};
+  const A=row(0,real,oR,'Было',false),B=row(A.h+6,alt,oA,'Если бы',true),H=A.h+6+B.h;
+  return `<svg class="wi-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(wiText(c,r))}"><defs><marker id="wiA" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+    ${A.g}<line class="wi-sep" x1="0" y1="${A.h+2}" x2="${W}" y2="${A.h+2}"/>${B.g}</svg>`;
+}
 function wiBox(G){
-  const rows=G.rounds.map((r,ri)=>whatIf(G,ri).map(c=>`<li><b>Тур ${r.gw}.</b> ${esc(wiText(c,r))}</li>`).join('')).join('');
-  return rows?`<div class="whatif"><h4>🔀 Если бы…</h4><ul>${rows}</ul></div>`:'';
+  const rows=G.rounds.map((r,ri)=>whatIf(G,ri).map(c=>`<figure class="wi"><figcaption><b>Тур ${r.gw}.</b> ${esc(wiText(c,r))}</figcaption>${wiSvg(c,r)}</figure>`).join('')).join('');
+  return rows?`<div class="whatif"><h4>🔀 Если бы…</h4><div class="wi-grid">${rows}</div></div>`:'';
 }
 function wiFacts(g){
   const s=S(g);for(const G of s.sq.games){const ri=G.rounds.findIndex(r=>r.gw===g);if(ri>=0)return whatIf(G,ri).map(c=>({player:N(c.i),actual:c.a,from:c.lo,to:c.hi>=SMAX+10?null:c.hi,text:wiText(c,G.rounds[ri])}));}

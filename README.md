@@ -128,6 +128,6 @@ For every round of every Squid Game, the page tries other scores for one player 
 - the player's higher score knocks out rivals.
 
 Up to two scenarios per round are shown, as score ranges (for example «от 26 до 39»):
-- in a box under each game tree on `#games/squid`;
+- in a box under each game tree on `#games/squid`, each scenario drawn as a «Было / Если бы» points axis with the bar and pass/out colours;
 - as one line in the issue's Squid brief;
 - in `facts.squidWhatIf`.
