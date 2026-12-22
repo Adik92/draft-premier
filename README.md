@@ -131,3 +131,13 @@ Up to two scenarios per round are shown, as score ranges (for example «от 26 
 - in a box under each game tree on `#games/squid`, each scenario drawn as a «Было / Если бы» points axis with the bar and pass/out colours;
 - as one line in the issue's Squid brief;
 - in `facts.squidWhatIf`.
+
+## «Кто тащил и кто сидел»
+
+Each issue has a section built from `DATA.lineups`. For every manager it shows:
+- the two best players in the line-up who counted, with their points;
+- the points left on the bench, and the best bench player if he scored 5 or more.
+
+It also marks the league's top player of the round and who left the most on the bench.
+
+The hand-written lead is `texts[gw][paper|bro].squadNote`. Its numbers come from `facts.lineup`.
