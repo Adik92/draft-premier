@@ -166,7 +166,8 @@ def check(ans, f):
         # optional extra spots of the issue page; each, when present, obeys the same rules
         for key, lo, hi in (("rubric", 3, 60), ("heroTag", 3, 40), ("caption", 10, 160), ("by", 5, 80),
                             ("quoteBy", 3, 40), ("squid", 20, 400), ("kassa", 20, 400), ("ad", 10, 140),
-                            ("paul", 20, 300), ("paulAfter", 20, 300), ("redraft", 30, 400), ("squadNote", 30, 400)):
+                            ("paul", 20, 300), ("paulAfter", 20, 300), ("redraft", 30, 400), ("squadNote", 30, 400),
+                            ("market", 30, 400)):
             if key in t:
                 parts.append(need(key, lo, hi))
         if "tags" in t:
@@ -184,7 +185,20 @@ def check(ans, f):
             missing = set(f["names"]) - set(hz)
             if missing:
                 probs.append(f"{v}.horo: нет гороскопа для {', '.join(sorted(missing))}")
-            parts += [need(f"horo[{k}]", 20, 320, x) for k, x in hz.items()]
+            parts += [need(f"horo[{k}]", 20, 420, x) for k, x in hz.items()]
+        if "avoid" in t:
+            av = t["avoid"] if isinstance(t["avoid"], dict) else {"?": None}
+            if set(av) - set(f["names"]):
+                probs.append(f"{v}.avoid: неизвестный менеджер")
+            parts += [need(f"avoid[{k}]", 5, 200, x) for k, x in av.items()]
+        if "said" in t:
+            sd = t["said"] if isinstance(t["said"], list) else []
+            if not 2 <= len(sd) <= 8:
+                probs.append(f"{v}.said: нужно 2–8 карточек")
+            for i, x in enumerate(sd):
+                x = x if isinstance(x, dict) else {}
+                parts += [need(f"said[{i}].who", 2, 60, x.get("who")), need(f"said[{i}].said", 5, 200, x.get("said")),
+                          need(f"said[{i}].got", 5, 240, x.get("got"))]
         text = " | ".join(parts)
         extra = numbers(text) - allowed
         if extra:

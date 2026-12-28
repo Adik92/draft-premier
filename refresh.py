@@ -109,7 +109,7 @@ def old_data():
 def lineups(entries, gws, old):
     """Squads of every manager per finished round, with each player's FPL points.
 
-    {"xi": {gw: {league_entry_id: [[element, points, played], ...15]}},
+    {"xi": {gw: {league_entry_id: [[element, points, played, club], ...15]}},
      "pl": {element: [web_name, position 1-4, team short name]}}
     played = 1 if the player counted for the team (starting XI after automatic subs).
     Finished rounds are cached in the page; only the two latest are re-read
@@ -136,7 +136,9 @@ def lineups(entries, gws, old):
                 for sub in p.get("subs") or []:
                     on.discard(sub["element_out"])
                     on.add(sub["element_in"])
-                row[str(e["id"])] = [[i, pts.get(i, 0), int(i in on)] for i in ids]
+                # 4th value: the player's club at the time (older cached rounds don't have it)
+                row[str(e["id"])] = [[i, pts.get(i, 0), int(i in on),
+                                      teams.get(els[i]["team"], "") if i in els else ""] for i in ids]
                 for i in ids:
                     if i in els:
                         el = els[i]
@@ -149,6 +151,37 @@ def lineups(entries, gws, old):
     used = {str(x[0]) for r in xi.values() for t in r.values() for x in t}
     return {"xi": dict(sorted(xi.items(), key=lambda kv: int(kv[0]))),
             "pl": {k: v for k, v in pl.items() if k in used}}
+
+
+def moves(entries, gws, old):
+    """Squad changes made before every finished round, with both players' points in that round.
+
+    {gw: [{"k": "p"|"w"|"f", "id": league_entry_id, "to": other id (trades only),
+           "out": [name, points], "in": [name, points]}]}
+    p = trade between managers, w = waiver, f = free agent. The two latest rounds are re-read.
+    """
+    prev = {str(g): v for g, v in ((old or {}).get("moves") or {}).items()}
+    fresh = set(map(str, gws[-2:]))
+    todo = [g for g in gws if str(g) not in prev or str(g) in fresh]
+    if not todo:
+        return prev
+    try:
+        eid = {e["entry_id"]: e["id"] for e in entries}
+        names = {e["id"]: e["web_name"] for e in fetch(f"{BASE}/bootstrap-static")["elements"]}
+        tx = fetch(f"{BASE}/draft/league/{LEAGUE_ID}/transactions")["transactions"]
+        trades = fetch(f"{BASE}/draft/league/{LEAGUE_ID}/trades")["trades"]
+        for g in todo:
+            live = fetch(f"{BASE}/event/{g}/live")["elements"]
+            pl = lambda i: [names.get(i, "?"), live.get(str(i), {}).get("stats", {}).get("total_points", 0)]
+            row = [{"k": "p", "id": eid[t["offered_entry"]], "to": eid[t["received_entry"]],
+                    "out": pl(i["element_out"]), "in": pl(i["element_in"])}
+                   for t in trades if t["event"] == g and t["state"] == "p" for i in t["tradeitem_set"]]
+            row += [{"k": t["kind"], "id": eid[t["entry"]], "out": pl(t["element_out"]), "in": pl(t["element_in"])}
+                    for t in tx if t["event"] == g and t["result"] == "a"]
+            prev[str(g)] = row
+    except Exception as exc:  # a bonus section; results must still update
+        print(f"warning: moves unavailable: {exc}")
+    return dict(sorted(prev.items(), key=lambda kv: int(kv[0])))
 
 
 def players_block():
@@ -165,6 +198,7 @@ def players_block():
 def build_data():
     d = fetch(API)
     entries = list(d["league_entries"])
+    old = old_data()
     fin = [m for m in d["matches"] if m.get("finished")]
     todo = [m for m in d["matches"] if not m.get("finished")]
     nxt, tw = players_block()
@@ -204,7 +238,8 @@ def build_data():
         "twins": tw,
         "totalMatches": len(d["matches"]),
         "finishedGWs": sorted({m["event"] for m in fin}),
-        "lineups": lineups(entries, sorted({m["event"] for m in fin}), old_data()),
+        "lineups": lineups(entries, sorted({m["event"] for m in fin}), old),
+        "moves": moves(entries, sorted({m["event"] for m in fin}), old),
     }
 
 
