@@ -199,6 +199,13 @@ def check(ans, f):
                 x = x if isinstance(x, dict) else {}
                 parts += [need(f"said[{i}].who", 2, 60, x.get("who")), need(f"said[{i}].said", 5, 200, x.get("said")),
                           need(f"said[{i}].got", 5, 240, x.get("got"))]
+        if "wishes" in t:
+            w = t["wishes"] if isinstance(t["wishes"], dict) else {}
+            it = w.get("items") if isinstance(w.get("items"), dict) else {}
+            if not it or set(it) - set(f["names"]):
+                probs.append(f"{v}.wishes: нужен словарь items по именам менеджеров")
+            parts += [need("wishes.title", 3, 50, w.get("title")), need("wishes.note", 3, 90, w.get("note"))]
+            parts += [need(f"wishes[{k}]", 5, 200, x) for k, x in it.items()]
         text = " | ".join(parts)
         extra = numbers(text) - allowed
         if extra:
